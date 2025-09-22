@@ -12,7 +12,7 @@ export function ThemeToggle() {
   useEffect(() => {
     setMounted(true);
     if (!localStorage.getItem("theme")) {
-      setTheme("dark"); // Imposta tema scuro di default
+      setTheme("light"); // Imposta tema chiaro di default
     }
   }, [setTheme]);
 

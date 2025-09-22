@@ -252,7 +252,7 @@ const Index = () => {
       body: tableData,
       theme: 'striped',
       styles: { fontSize: 10 },
-      headStyles: { fillColor: [26, 188, 156] }
+      headStyles: { fillColor: [10, 165, 233] }
     });
     
     doc.save('elenco_beni_aziendali.pdf');
@@ -288,8 +288,8 @@ const Index = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800">
-      <header className="fixed top-0 left-0 right-0 p-4 z-50 flex justify-end items-center bg-white/80 dark:bg-gray-900/80 backdrop-blur-md">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 transition-colors duration-200">
+      <header className="fixed top-0 left-0 right-0 p-4 z-50 flex justify-end items-center bg-white/80 dark:bg-gray-900/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-800">
         <ThemeToggle />
       </header>
       <main className="container mx-auto px-4 pt-16 pb-12">
@@ -299,7 +299,7 @@ const Index = () => {
           transition={{ duration: 0.6 }}
           className="flex flex-col items-center mb-8"
         >
-          <h1 className="text-4xl font-extrabold text-center bg-clip-text text-transparent bg-gradient-to-r from-brand-600 to-brand-800 dark:from-brand-400 dark:to-brand-600">
+          <h1 className="text-4xl font-extrabold text-center bg-clip-text text-transparent bg-gradient-to-r from-primary-600 to-primary-800 dark:from-primary-400 dark:to-primary-600">
             Gestione Assegnazione Aziendale
           </h1>
         </motion.div>
@@ -321,7 +321,7 @@ const Index = () => {
               <Button
                 onClick={() => setIsSearchOpen(!isSearchOpen)}
                 variant="outline"
-                className="bg-brand-50 hover:bg-brand-100 text-brand-700 dark:text-brand-300 font-semibold px-6 py-3 text-base rounded-lg border-2 min-w-[140px]"
+                className="bg-primary-50 hover:bg-primary-100 text-primary-700 dark:text-primary-300 font-semibold px-6 py-3 text-base rounded-lg border-2 min-w-[140px] transition-colors duration-200"
               >
                 {isSearchOpen ? "❌ Chiudi Ricerca" : "🔍 Cerca Dati"}
               </Button>
@@ -344,12 +344,12 @@ const Index = () => {
           <div className="mt-12">
             <h2 className="text-xl font-semibold mb-4 text-gray-800 dark:text-white flex items-center gap-2">
               📄 Richieste Inserite
-              <span className="text-sm bg-brand-100 dark:bg-brand-900 px-2 py-1 rounded-full text-brand-700 dark:text-brand-300">
+              <span className="text-sm bg-primary-100 dark:bg-primary-900/30 px-2 py-1 rounded-full text-primary-700 dark:text-primary-300">
                 {filteredData.length}
               </span>
             </h2>
             {filteredData.length === 0 ? (
-              <div className="text-center py-16 bg-white dark:bg-gray-800 rounded-xl shadow">
+              <div className="text-center py-16 bg-white dark:bg-gray-800 rounded-xl shadow transition-colors duration-200">
                 <p className="text-gray-500 dark:text-gray-400 text-lg">
                   {isSearchOpen ? "Nessun risultato trovato." : "Nessuna richiesta inserita."}
                 </p>
@@ -377,7 +377,7 @@ const Index = () => {
             <Button
               onClick={handleCreatePDF}
               variant="outline"
-              className="bg-red-50 hover:bg-red-100 text-red-700 dark:text-red-300 font-semibold px-8 py-6 text-lg rounded-xl border-2 min-w-[200px]"
+              className="bg-red-50 hover:bg-red-100 text-red-700 dark:text-red-300 font-semibold px-8 py-6 text-lg rounded-xl border-2 min-w-[200px] transition-colors duration-200"
             >
               🖨️ Stampa Inventario Assegnazioni
             </Button>
@@ -390,7 +390,7 @@ const Index = () => {
             <Button
               onClick={exportToCSV}
               variant="outline"
-              className="bg-green-50 hover:bg-green-100 text-green-700 dark:text-green-300 font-semibold px-6 py-3 text-base rounded-lg min-w-[140px]"
+              className="bg-green-50 hover:bg-green-100 text-green-700 dark:text-green-300 font-semibold px-6 py-3 text-base rounded-lg min-w-[140px] transition-colors duration-200"
             >
               📥 Esporta in CSV
             </Button>
@@ -398,7 +398,7 @@ const Index = () => {
               <Button
                 asChild
                 variant="outline"
-                className="bg-blue-50 hover:bg-blue-100 text-blue-700 dark:text-blue-300 font-semibold px-6 py-3 text-base rounded-lg min-w-[140px]"
+                className="bg-blue-50 hover:bg-blue-100 text-blue-700 dark:text-blue-300 font-semibold px-6 py-3 text-base rounded-lg min-w-[140px] transition-colors duration-200"
               >
                 <label htmlFor="csv-import" className="cursor-pointer">
                   📤 Importa da CSV
