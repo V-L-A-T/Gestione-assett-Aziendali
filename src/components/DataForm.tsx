@@ -409,10 +409,10 @@ export function DataForm({ onSubmit }: DataFormProps) {
                         </FormItem>
                         <FormItem className="flex items-center space-x-3 space-y-0">
                           <FormControl>
-                            <RadioGroupItem value="vecchio" id={`vecchio-${index}`} />
+                            <RadioGroupItem value="vecchio" id={`ref-${index}`} />
                           </FormControl>
-                          <FormLabel className="font-normal" htmlFor={`vecchio-${index}`}>
-                            Vecchio
+                          <FormLabel className="font-normal" htmlFor={`ref-${index}`}>
+                            Ref.
                           </FormLabel>
                         </FormItem>
                       </RadioGroup>
