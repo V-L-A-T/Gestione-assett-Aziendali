@@ -288,8 +288,8 @@ const Index = () => {
   };
 
   return (
-    <div className="min-h-screen bg-474353 dark:bg-gray-900 transition-colors duration-200">
-      <header className="fixed top-0 left-0 right-0 p-4 z-50 flex justify-end items-center bg-474353/80 dark:bg-gray-900/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-800">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 transition-colors duration-200">
+      <header className="fixed top-0 left-0 right-0 p-4 z-50 flex justify-end items-center bg-white/80 dark:bg-gray-900/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-800">
         <ThemeToggle />
       </header>
       <main className="container mx-auto px-4 pt-16 pb-12">
@@ -299,7 +299,7 @@ const Index = () => {
           transition={{ duration: 0.6 }}
           className="flex flex-col items-center mb-8"
         >
-          <h1 className="text-4xl font-extrabold text-center text-e21b34 dark:text-blue-400">
+          <h1 className="text-4xl font-extrabold text-center bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-blue-800 dark:from-blue-400 dark:to-blue-600">
             Gestione Assegnazione Aziendale
           </h1>
         </motion.div>
@@ -349,7 +349,7 @@ const Index = () => {
               </span>
             </h2>
             {filteredData.length === 0 ? (
-              <div className="text-center py-16 bg-f2f2f2 dark:bg-gray-800 rounded-xl shadow transition-colors duration-200">
+              <div className="text-center py-16 bg-white dark:bg-gray-800 rounded-xl shadow transition-colors duration-200">
                 <p className="text-gray-500 dark:text-gray-400 text-lg">
                   {isSearchOpen ? "Nessun risultato trovato." : "Nessuna richiesta inserita."}
                 </p>
