@@ -133,11 +133,11 @@ export function DataForm({ onSubmit }: DataFormProps) {
   };
 
   return (
-    <div className="p-4 bg-white/80 rounded-lg shadow">
+    <div className="p-4 bg-white/80 dark:bg-gray-800/80 rounded-lg shadow">
       <Form {...form}>
         <form onSubmit={form.handleSubmit(handleSubmit, onError)} className="space-y-6">
           {/* Dati principali della richiesta */}
-          <div className="space-y-4 p-4 bg-white/80 rounded-lg border">
+          <div className="space-y-4 p-4 bg-white/80 dark:bg-gray-800/80 rounded-lg border">
             <h3 className="text-lg font-semibold text-gray-700 dark:text-gray-300 mb-4">Informazioni Richiesta</h3>
             
             <div className="flex flex-col sm:flex-row gap-4">
@@ -153,7 +153,7 @@ export function DataForm({ onSubmit }: DataFormProps) {
                           placeholder="Es. REQ001"
                           maxLength={6}
                           {...field}
-                          className="w-full text-sm h-9 mt-1"
+                          className="w-full text-sm h-9 mt-1 bg-white dark:bg-gray-700"
                         />
                       </FormControl>
                       <FormMessage className="text-xs mt-1" />
@@ -173,7 +173,7 @@ export function DataForm({ onSubmit }: DataFormProps) {
                           placeholder="Es. Mario Rossi"
                           maxLength={40}
                           {...field}
-                          className="w-full text-sm h-9 mt-1"
+                          className="w-full text-sm h-9 mt-1 bg-white dark:bg-gray-700"
                         />
                       </FormControl>
                       <FormMessage className="text-xs mt-1" />
@@ -230,7 +230,7 @@ export function DataForm({ onSubmit }: DataFormProps) {
             {beni.map((bene, index) => (
               <div 
                 key={index} 
-                className="p-4 bg-white/80 rounded-lg border space-y-4"
+                className="p-4 bg-white/80 dark:bg-gray-800/80 rounded-lg border space-y-4"
               >
                 <div className="flex justify-between items-center">
                   <h4 className="font-medium text-gray-700 dark:text-gray-300">Bene {index + 1}</h4>
@@ -240,7 +240,7 @@ export function DataForm({ onSubmit }: DataFormProps) {
                       variant="ghost"
                       size="sm"
                       onClick={() => removeBene(index)}
-                      className="text-red-500 hover:text-red-700 hover:bg-red-50"
+                      className="text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/30"
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>
@@ -325,7 +325,7 @@ export function DataForm({ onSubmit }: DataFormProps) {
                               placeholder="Inserisci seriale"
                               maxLength={24}
                               {...field}
-                              className="w-full text-sm h-9 mt-1"
+                              className="w-full text-sm h-9 mt-1 bg-white dark:bg-gray-700"
                             />
                           </FormControl>
                           <FormMessage className="text-xs mt-1" />
@@ -344,7 +344,7 @@ export function DataForm({ onSubmit }: DataFormProps) {
                             <Input
                               placeholder="Inserisci modello"
                               {...field}
-                              className="w-full text-sm h-9 mt-1"
+                              className="w-full text-sm h-9 mt-1 bg-white dark:bg-gray-700"
                             />
                           </FormControl>
                           <FormMessage className="text-xs mt-1" />
@@ -411,7 +411,7 @@ export function DataForm({ onSubmit }: DataFormProps) {
                               <Input
                                 placeholder="Inserisci numero (es. 3331234567)"
                                 {...field}
-                                className="w-full text-sm h-9 mt-1"
+                                className="w-full text-sm h-9 mt-1 bg-white dark:bg-gray-700"
                               />
                             </div>
                           </FormControl>
@@ -446,7 +446,7 @@ export function DataForm({ onSubmit }: DataFormProps) {
                               <Input
                                 placeholder="Inserisci IMEI (15 cifre)"
                                 {...field}
-                                className="w-full text-sm h-9 mt-1"
+                                className="w-full text-sm h-9 mt-1 bg-white dark:bg-gray-700"
                               />
                             </div>
                           </FormControl>
@@ -481,7 +481,7 @@ export function DataForm({ onSubmit }: DataFormProps) {
                               <Input
                                 placeholder="Descrivi il bene in dettaglio"
                                 {...field}
-                                className="w-full text-sm h-9 mt-1"
+                                className="w-full text-sm h-9 mt-1 bg-white dark:bg-gray-700"
                               />
                             </div>
                           </FormControl>
@@ -504,7 +504,7 @@ export function DataForm({ onSubmit }: DataFormProps) {
                           <Input
                             placeholder="Da dove proviene il bene?"
                             {...field}
-                            className="w-full text-sm h-9 mt-1"
+                            className="w-full text-sm h-9 mt-1 bg-white dark:bg-gray-700"
                           />
                         </FormControl>
                         <FormMessage className="text-xs mt-1" />
@@ -524,7 +524,7 @@ export function DataForm({ onSubmit }: DataFormProps) {
                           placeholder="Eventuali note aggiuntive"
                           maxLength={600}
                           {...field}
-                          className="w-full max-w-md text-sm h-9 mt-1"
+                          className="w-full max-w-md text-sm h-9 mt-1 bg-white dark:bg-gray-700"
                         />
                       </FormControl>
                       <FormMessage className="text-xs mt-1" />
@@ -540,7 +540,7 @@ export function DataForm({ onSubmit }: DataFormProps) {
             type="button"
             variant="outline"
             onClick={addBene}
-            className="w-full text-green-600 hover:text-green-800 hover:bg-green-50 border-green-200 dark:border-green-900"
+            className="w-full text-green-600 hover:text-green-800 hover:bg-green-50 dark:hover:bg-green-900/30 border-green-200 dark:border-green-900"
           >
             <Plus className="h-4 w-4 mr-2" />
             Aggiungi Bene

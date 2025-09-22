@@ -69,7 +69,7 @@ export function SearchForm({ onSearch, onPrint }: SearchFormProps) {
             placeholder="Cerca per seriale"
             value={seriale}
             onChange={(e) => setSeriale(e.target.value)}
-            className="mt-1 h-10"
+            className="mt-1 h-10 bg-white dark:bg-gray-700"
           />
         </div>
         <div>
@@ -78,7 +78,7 @@ export function SearchForm({ onSearch, onPrint }: SearchFormProps) {
             placeholder="Cerca per nome"
             value={nome}
             onChange={(e) => setNome(e.target.value)}
-            className="mt-1 h-10"
+            className="mt-1 h-10 bg-white dark:bg-gray-700"
           />
         </div>
         <div>
@@ -102,7 +102,7 @@ export function SearchForm({ onSearch, onPrint }: SearchFormProps) {
             placeholder="Cerca per provenienza"
             value={provenienza}
             onChange={(e) => setProvenienza(e.target.value)}
-            className="mt-1 h-10"
+            className="mt-1 h-10 bg-white dark:bg-gray-700"
           />
         </div>
         <div>
