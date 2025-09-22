@@ -315,6 +315,29 @@ const Index = () => {
                 <DataForm onSubmit={handleAddData} />
               </div>
             </div>
+            
+            {/* Pulsante Cerca Dati centrato sotto il form */}
+            <div className="flex justify-center mt-6">
+              <Button
+                onClick={() => setIsSearchOpen(!isSearchOpen)}
+                variant="outline"
+                className="bg-brand-50 hover:bg-brand-100 text-brand-700 dark:text-brand-300 font-semibold px-6 py-3 text-base rounded-lg border-2 min-w-[140px]"
+              >
+                {isSearchOpen ? "❌ Chiudi Ricerca" : "🔍 Cerca Dati"}
+              </Button>
+            </div>
+
+            {isSearchOpen && (
+              <motion.div
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.3 }}
+                className="mt-6"
+              >
+                <SearchForm onSearch={handleSearch} onPrint={handleCreatePDF} />
+              </motion.div>
+            )}
           </div>
 
           {/* Elenco delle richieste inserite */}
@@ -358,26 +381,7 @@ const Index = () => {
             >
               🖨️ Stampa Inventario Assegnazioni
             </Button>
-            <Button
-              onClick={() => setIsSearchOpen(!isSearchOpen)}
-              variant="outline"
-              className="bg-brand-50 hover:bg-brand-100 text-brand-700 dark:text-brand-300 font-semibold px-6 py-3 text-base rounded-lg border-2 min-w-[140px]"
-            >
-              {isSearchOpen ? "❌ Chiudi Ricerca" : "🔍 Cerca Dati"}
-            </Button>
           </div>
-
-          {isSearchOpen && (
-            <motion.div
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.3 }}
-              className="mt-6"
-            >
-              <SearchForm onSearch={handleSearch} onPrint={handleCreatePDF} />
-            </motion.div>
-          )}
         </div>
 
         <div className="text-center mt-12">
