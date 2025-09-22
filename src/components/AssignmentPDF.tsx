@@ -49,32 +49,62 @@ export const generateAssignmentPDF = (data: {
   doc.text("Con la presente Le vengono assegnati i seguenti beni:", margin, y);
   y += 10;
 
-  // Elenco dei beni
+  // Elenco dei beni con etichette
   data.beni.forEach((bene, index) => {
-    const items = [
-      bene.categoria,
-      bene.modello,
-      bene.seriale
-    ];
-    
-    if (bene.numeroTelefono) items.push(bene.numeroTelefono);
-    if (bene.imei) items.push(bene.imei);
-    if (bene.descrizione) items.push(bene.descrizione);
-    if (bene.note) items.push(bene.note);
-    
-    const beneText = `• ${items.join(", ")}`;
-    
-    // Controllo se il testo va a capo
-    const lines = doc.splitTextToSize(beneText, pageWidth - margin * 2);
-    lines.forEach(line => {
-      if (y > 270) {
-        doc.addPage();
-        y = 30;
-      }
-      doc.text(line, margin, y);
+    // Categoria
+    const categoriaText = `• Categoria: ${bene.categoria}`;
+    doc.setFont("helvetica", "bold");
+    doc.text(categoriaText, margin, y);
+    y += 8;
+
+    // Modello
+    if (bene.modello) {
+      const modelloText = `  Modello: ${bene.modello}`;
+      doc.setFont("helvetica", "normal");
+      doc.text(modelloText, margin, y);
       y += 8;
-    });
-    
+    }
+
+    // Seriale
+    if (bene.seriale) {
+      const serialeText = `  Seriale: ${bene.seriale}`;
+      doc.setFont("helvetica", "normal");
+      doc.text(serialeText, margin, y);
+      y += 8;
+    }
+
+    // IMEI
+    if (bene.imei) {
+      const imeiText = `  IMEI: ${bene.imei}`;
+      doc.setFont("helvetica", "normal");
+      doc.text(imeiText, margin, y);
+      y += 8;
+    }
+
+    // Numero di telefono
+    if (bene.numeroTelefono) {
+      const telefonoText = `  Numero di Telefono: ${bene.numeroTelefono}`;
+      doc.setFont("helvetica", "normal");
+      doc.text(telefonoText, margin, y);
+      y += 8;
+    }
+
+    // Descrizione
+    if (bene.descrizione) {
+      const descrizioneText = `  Descrizione: ${bene.descrizione}`;
+      doc.setFont("helvetica", "normal");
+      doc.text(descrizioneText, margin, y);
+      y += 8;
+    }
+
+    // Note
+    if (bene.note) {
+      const noteText = `  Note: ${bene.note}`;
+      doc.setFont("helvetica", "normal");
+      doc.text(noteText, margin, y);
+      y += 8;
+    }
+
     y += 2;
   });
 
@@ -125,5 +155,7 @@ export const generateAssignmentPDF = (data: {
   doc.setFont("helvetica", "normal");
   doc.text(`Data, ${format(data.data, "PPP", { locale: it })}`, margin, y);
 
-  doc.save(`assegnazione_${data.numeroRichiesta}.pdf`);
+  // Salvataggio con nome specifico
+  const fileName = `Assegnazione_${data.nome.replace(/\s+/g, '_')}.pdf`;
+  doc.save(fileName);
 };
