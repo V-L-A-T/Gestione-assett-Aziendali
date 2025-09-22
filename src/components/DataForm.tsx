@@ -31,6 +31,7 @@ const beneSchema = z.object({
     message: "IMEI deve essere composto da 15 cifre",
   }),
   provenienza: z.string().optional(),
+  descrizione: z.string().optional(),
 });
 
 const formSchema = z.object({
@@ -67,6 +68,7 @@ export function DataForm({ onSubmit }: DataFormProps) {
           numeroTelefono: "",
           imei: "",
           provenienza: "",
+          descrizione: "",
         },
       ],
     },
@@ -83,7 +85,8 @@ export function DataForm({ onSubmit }: DataFormProps) {
       note: "", 
       numeroTelefono: "", 
       imei: "",
-      provenienza: ""
+      provenienza: "",
+      descrizione: ""
     } satisfies z.infer<typeof beneSchema>];
     form.setValue("beni", newBeni);
   };
@@ -112,6 +115,7 @@ export function DataForm({ onSubmit }: DataFormProps) {
           numeroTelefono: "",
           imei: "",
           provenienza: "",
+          descrizione: "",
         }],
       });
       toast.success("✅ Richiesta aggiunta!");
@@ -441,6 +445,41 @@ export function DataForm({ onSubmit }: DataFormProps) {
                               </svg>
                               <Input
                                 placeholder="Inserisci IMEI (15 cifre)"
+                                {...field}
+                                className="w-full text-sm h-9 mt-1"
+                              />
+                            </div>
+                          </FormControl>
+                          <FormMessage className="text-xs mt-1" />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                )}
+
+                {/* Campo condizionale per Altro */}
+                {bene.categoria === "Altro" && (
+                  <div className="space-y-4 p-4 bg-purple-50 dark:bg-purple-900/30 rounded-lg border">
+                    <div className="flex items-center gap-2">
+                      <svg className="h-4 w-4 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586a2 2 0 012.828 2.828l-9.414 9.414"></path>
+                      </svg>
+                      <span className="font-medium text-gray-700 dark:text-gray-300">Descrizione Dettagliata</span>
+                    </div>
+                    
+                    <FormField
+                      control={form.control}
+                      name={`beni.${index}.descrizione`}
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-sm font-medium text-gray-700 dark:text-gray-300">Descrizione</FormLabel>
+                          <FormControl>
+                            <div className="flex items-center gap-2">
+                              <svg className="h-4 w-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586a2 2 0 012.828 2.828l-9.414 9.414"></path>
+                              </svg>
+                              <Input
+                                placeholder="Descrivi il bene in dettaglio"
                                 {...field}
                                 className="w-full text-sm h-9 mt-1"
                               />
