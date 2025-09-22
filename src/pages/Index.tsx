@@ -299,7 +299,7 @@ const Index = () => {
           transition={{ duration: 0.6 }}
           className="flex flex-col items-center mb-8"
         >
-          <h1 className="text-4xl font-extrabold text-center bg-clip-text text-transparent bg-gradient-to-r from-primary-600 to-primary-800 dark:from-primary-400 dark:to-primary-600">
+          <h1 className="text-4xl font-extrabold text-center bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-blue-800 dark:from-blue-400 dark:to-blue-600">
             Gestione Assegnazione Aziendale
           </h1>
         </motion.div>
@@ -321,7 +321,7 @@ const Index = () => {
               <Button
                 onClick={() => setIsSearchOpen(!isSearchOpen)}
                 variant="outline"
-                className="bg-primary-50 hover:bg-primary-100 text-primary-700 dark:text-primary-300 font-semibold px-6 py-3 text-base rounded-lg border-2 min-w-[140px] transition-colors duration-200"
+                className="bg-blue-50 hover:bg-blue-100 text-blue-700 dark:text-blue-300 font-semibold px-6 py-3 text-base rounded-lg border-2 min-w-[140px] transition-colors duration-200"
               >
                 {isSearchOpen ? "❌ Chiudi Ricerca" : "🔍 Cerca Dati"}
               </Button>
@@ -344,7 +344,7 @@ const Index = () => {
           <div className="mt-12">
             <h2 className="text-xl font-semibold mb-4 text-gray-800 dark:text-white flex items-center gap-2">
               📄 Richieste Inserite
-              <span className="text-sm bg-primary-100 dark:bg-primary-900/30 px-2 py-1 rounded-full text-primary-700 dark:text-primary-300">
+              <span className="text-sm bg-blue-100 dark:bg-blue-900/30 px-2 py-1 rounded-full text-blue-700 dark:text-blue-300">
                 {filteredData.length}
               </span>
             </h2>
