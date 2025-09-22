@@ -24,8 +24,15 @@ type DataItem = {
     stato: string;
     note?: string;
     numeroTelefono?: string;
-    imei?: string;
+    imei1?: string;
+    imei2?: string;
+    pin?: string;
+    puk?: string;
+    iccid?: string;
+    nmu?: string;
+    operatore?: string;
     provenienza?: string;
+    descrizione?: string;
   }>;
 };
 
@@ -76,8 +83,15 @@ const Index = () => {
         stato: bene.stato,
         note: bene.note,
         numeroTelefono: bene.numeroTelefono,
-        imei: bene.imei,
+        imei1: bene.imei1,
+        imei2: bene.imei2,
+        pin: bene.pin,
+        puk: bene.puk,
+        iccid: bene.iccid,
+        nmu: bene.nmu,
+        operatore: bene.operatore,
         provenienza: bene.provenienza,
+        descrizione: bene.descrizione,
       })),
     };
 
@@ -112,7 +126,7 @@ const Index = () => {
           bene.provenienza || "",
           bene.note || "",
           bene.numeroTelefono || "",
-          bene.imei || ""
+          bene.imei1 || ""
         ]);
       });
     });
@@ -169,7 +183,8 @@ const Index = () => {
           provenienza = "",
           note = "",
           numeroTelefono = "",
-          imei = ""
+          imei = "",
+          descrizione = ""
         ] = values;
 
         // Controlla se esiste già una richiesta con questo numeroRichiesta
@@ -197,8 +212,9 @@ const Index = () => {
           stato: stato as "nuovo" | "vecchio",
           note: note || undefined,
           numeroTelefono: numeroTelefono || undefined,
-          imei: imei || undefined,
+          imei1: imei || undefined,
           provenienza: provenienza || undefined,
+          descrizione: descrizione || undefined,
         });
       }
 
@@ -241,7 +257,7 @@ const Index = () => {
           bene.provenienza || '',
           bene.note || '',
           bene.numeroTelefono || '',
-          bene.imei || ''
+          bene.imei1 || ''
         ]);
       });
     });

@@ -27,9 +27,17 @@ const beneSchema = z.object({
   numeroTelefono: z.string().optional().refine((val) => !val || /^\d{10,13}$/.test(val), {
     message: "Inserisci un numero di telefono valido (10-13 cifre)",
   }),
-  imei: z.string().optional().refine((val) => !val || /^\d{15}$/.test(val), {
+  imei1: z.string().optional().refine((val) => !val || /^\d{15}$/.test(val), {
     message: "IMEI deve essere composto da 15 cifre",
   }),
+  imei2: z.string().optional().refine((val) => !val || /^\d{15}$/.test(val), {
+    message: "IMEI deve essere composto da 15 cifre",
+  }),
+  pin: z.string().optional(),
+  puk: z.string().optional(),
+  iccid: z.string().optional(),
+  nmu: z.string().optional(),
+  operatore: z.string().optional(),
   provenienza: z.string().optional(),
   descrizione: z.string().optional(),
 });
@@ -66,7 +74,13 @@ export function DataForm({ onSubmit }: DataFormProps) {
           stato: "nuovo",
           note: "",
           numeroTelefono: "",
-          imei: "",
+          imei1: "",
+          imei2: "",
+          pin: "",
+          puk: "",
+          iccid: "",
+          nmu: "",
+          operatore: "",
           provenienza: "",
           descrizione: "",
         },
@@ -84,9 +98,15 @@ export function DataForm({ onSubmit }: DataFormProps) {
       stato: "nuovo", 
       note: "", 
       numeroTelefono: "", 
-      imei: "",
+      imei1: "",
+      imei2: "",
+      pin: "",
+      puk: "",
+      iccid: "",
+      nmu: "",
+      operatore: "",
       provenienza: "",
-      descrizione: ""
+      descrizione: "",
     } satisfies z.infer<typeof beneSchema>];
     form.setValue("beni", newBeni);
   };
@@ -113,7 +133,13 @@ export function DataForm({ onSubmit }: DataFormProps) {
           stato: "nuovo",
           note: "",
           numeroTelefono: "",
-          imei: "",
+          imei1: "",
+          imei2: "",
+          pin: "",
+          puk: "",
+          iccid: "",
+          nmu: "",
+          operatore: "",
           provenienza: "",
           descrizione: "",
         }],
@@ -147,7 +173,7 @@ export function DataForm({ onSubmit }: DataFormProps) {
                   name="numeroRichiesta"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-sm font-medium text-gray-700 dark:text-gray-300">Num. Richiesta</FormLabel>
+                      <FormLabel className="text-sm font-medium text-gray-700 dark:text-gray-300">n° Prot\Fatt</FormLabel>
                       <FormControl>
                         <Input
                           placeholder="Es. REQ001"
@@ -280,6 +306,14 @@ export function DataForm({ onSubmit }: DataFormProps) {
                           </FormControl>
                           <FormLabel className="font-normal text-sm" htmlFor={`smartphone-${index}`}>
                             Smartphone
+                          </FormLabel>
+                        </FormItem>
+                        <FormItem className="flex items-center space-x-2 space-y-0">
+                          <FormControl>
+                            <RadioGroupItem value="Monitor" id={`monitor-${index}`} />
+                          </FormControl>
+                          <FormLabel className="font-normal text-sm" htmlFor={`monitor-${index}`}>
+                            Monitor
                           </FormLabel>
                         </FormItem>
                         <FormItem className="flex items-center space-x-2 space-y-0">
@@ -419,6 +453,100 @@ export function DataForm({ onSubmit }: DataFormProps) {
                         </FormItem>
                       )}
                     />
+
+                    <div className="grid grid-cols-2 gap-4">
+                      <FormField
+                        control={form.control}
+                        name={`beni.${index}.pin`}
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className="text-sm font-medium text-gray-700 dark:text-gray-300">PIN</FormLabel>
+                            <FormControl>
+                              <Input
+                                placeholder="Inserisci PIN"
+                                {...field}
+                                className="w-full text-sm h-9 mt-1 bg-white dark:bg-gray-700"
+                              />
+                            </FormControl>
+                            <FormMessage className="text-xs mt-1" />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={form.control}
+                        name={`beni.${index}.puk`}
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className="text-sm font-medium text-gray-700 dark:text-gray-300">PUK</FormLabel>
+                            <FormControl>
+                              <Input
+                                placeholder="Inserisci PUK"
+                                {...field}
+                                className="w-full text-sm h-9 mt-1 bg-white dark:bg-gray-700"
+                              />
+                            </FormControl>
+                            <FormMessage className="text-xs mt-1" />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4">
+                      <FormField
+                        control={form.control}
+                        name={`beni.${index}.iccid`}
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className="text-sm font-medium text-gray-700 dark:text-gray-300">ICCID</FormLabel>
+                            <FormControl>
+                              <Input
+                                placeholder="Inserisci ICCID"
+                                {...field}
+                                className="w-full text-sm h-9 mt-1 bg-white dark:bg-gray-700"
+                              />
+                            </FormControl>
+                            <FormMessage className="text-xs mt-1" />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={form.control}
+                        name={`beni.${index}.nmu`}
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className="text-sm font-medium text-gray-700 dark:text-gray-300">NMU</FormLabel>
+                            <FormControl>
+                              <Input
+                                placeholder="Inserisci NMU"
+                                {...field}
+                                className="w-full text-sm h-9 mt-1 bg-white dark:bg-gray-700"
+                              />
+                            </FormControl>
+                            <FormMessage className="text-xs mt-1" />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+
+                    <FormField
+                      control={form.control}
+                      name={`beni.${index}.operatore`}
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-sm font-medium text-gray-700 dark:text-gray-300">Operatore</FormLabel>
+                          <FormControl>
+                            <Input
+                              placeholder="Inserisci operatore"
+                              {...field}
+                              className="w-full text-sm h-9 mt-1 bg-white dark:bg-gray-700"
+                            />
+                          </FormControl>
+                          <FormMessage className="text-xs mt-1" />
+                        </FormItem>
+                      )}
+                    />
                   </div>
                 )}
 
@@ -434,10 +562,10 @@ export function DataForm({ onSubmit }: DataFormProps) {
                     
                     <FormField
                       control={form.control}
-                      name={`beni.${index}.imei`}
+                      name={`beni.${index}.imei1`}
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="text-sm font-medium text-gray-700 dark:text-gray-300">IMEI</FormLabel>
+                          <FormLabel className="text-sm font-medium text-gray-700 dark:text-gray-300">IMEI 1</FormLabel>
                           <FormControl>
                             <div className="flex items-center gap-2">
                               <svg className="h-4 w-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -445,6 +573,64 @@ export function DataForm({ onSubmit }: DataFormProps) {
                               </svg>
                               <Input
                                 placeholder="Inserisci IMEI (15 cifre)"
+                                {...field}
+                                className="w-full text-sm h-9 mt-1 bg-white dark:bg-gray-700"
+                              />
+                            </div>
+                          </FormControl>
+                          <FormMessage className="text-xs mt-1" />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name={`beni.${index}.imei2`}
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-sm font-medium text-gray-700 dark:text-gray-300">IMEI 2</FormLabel>
+                          <FormControl>
+                            <div className="flex items-center gap-2">
+                              <svg className="h-4 w-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                              </svg>
+                              <Input
+                                placeholder="Inserisci IMEI (15 cifre)"
+                                {...field}
+                                className="w-full text-sm h-9 mt-1 bg-white dark:bg-gray-700"
+                              />
+                            </div>
+                          </FormControl>
+                          <FormMessage className="text-xs mt-1" />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                )}
+
+                {/* Campo condizionale per Monitor */}
+                {bene.categoria === "Monitor" && (
+                  <div className="space-y-4 p-4 bg-purple-50 dark:bg-purple-900/30 rounded-lg border">
+                    <div className="flex items-center gap-2">
+                      <svg className="h-4 w-4 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                      </svg>
+                      <span className="font-medium text-gray-700 dark:text-gray-300">Informazioni Monitor</span>
+                    </div>
+                    
+                    <FormField
+                      control={form.control}
+                      name={`beni.${index}.descrizione`}
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-sm font-medium text-gray-700 dark:text-gray-300">Descrizione</FormLabel>
+                          <FormControl>
+                            <div className="flex items-center gap-2">
+                              <svg className="h-4 w-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586a2 2 0 012.828 2.828l-9.414 9.414"></path>
+                              </svg>
+                              <Input
+                                placeholder="Descrivi il monitor in dettaglio"
                                 {...field}
                                 className="w-full text-sm h-9 mt-1 bg-white dark:bg-gray-700"
                               />
