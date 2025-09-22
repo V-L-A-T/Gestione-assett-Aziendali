@@ -12,58 +12,75 @@ export const generateAssignmentPDF = (data: {
   data: Date;
   numeroTelefono?: string;
   imei?: string;
+  descrizione?: string;
+  numeroRichiesta: string;
 }) => {
   const doc = new jsPDF();
   const pageWidth = doc.internal.pageSize.width;
   const margin = 20;
   let y = 30;
 
-  // Titolo
-  doc.setFontSize(16);
+  // Intestazione
+  doc.setFontSize(12);
+  doc.setFont("helvetica", "normal");
+  doc.text("Gent.sig.", margin, y);
+  y += 10;
+  
+  // Nome del destinatario
   doc.setFont("helvetica", "bold");
-  doc.text("Oggetto: assegnazione asset aziendali", margin, y);
+  doc.text(data.nome, margin, y);
+  y += 15;
+
+  // Oggetto
+  doc.setFont("helvetica", "bold");
+  doc.text("Oggetto: assegnazione beni aziendali", margin, y);
+  y += 5;
+  doc.setFont("helvetica", "normal");
+  doc.text(data.numeroRichiesta, margin + 85, y);
   y += 15;
 
   // Testo principale
-  doc.setFontSize(12);
   doc.setFont("helvetica", "normal");
   const text = [
-    `Con la presente Le viene assegnato:`,
-    `${data.categoria}, ${data.modello}, Seriale: ${data.seriale}${data.imei ? ", IMEI: " + data.imei : ""}${data.numeroTelefono ? ", Numero: " + data.numeroTelefono : ""}${data.note ? ", Note: " + data.note : ""}`,
+    `Con la presente Le viene assegnato un`,
     "",
-    "L’apparecchio Le viene messo a disposizione ad esclusivo uso aziendale;",
-    "b) Lei ha l’obbligo di custodirlo con diligenza e restituirlo qualora dovesse risolversi il rapporto di lavoro.",
-    "c) Lei si impegna a rimborsare l’azienda delle spese da sostenere per le riparazioni o il reintegro dell’apparecchio in caso di guasti per uso non conforme o in caso di smarrimento imputabili alla sua persona.",
-    "d) In caso di furto, Lei dovrà tempestivamente sporgere denuncia alla pubblica autorità nonché informare contestualmente l’azienda per consentire il blocco immediato del numero telefonico da parte del gestore.",
-    "e) In casi di eccezionale gravità e urgenza potrà farne “uso personale“ informando successivamente dell’emergenza l’azienda (l’utilizzo per fini personali non autorizzato o non dettato da gravità e urgenza prevede l’addebito delle relative spese di traffico a Suo carico oltre ad essere passibile di sanzioni disciplinari per inadempienza contrattuale).",
-    "f) Il lavoratore dichiara di essere stato informato della possibilità di controllo sul “corretto utilizzo “del cellulare prevalentemente a fini amministrativo/fiscali, ma anche ai fini sanzionatori, ed autorizza fin d’ora il trattamento dei dati nel rispetto del D.Lgs. n. 196/2003."
+    `• ${data.categoria}, ${data.modello}, ${data.seriale}${data.numeroTelefono ? ", " + data.numeroTelefono : ""}${data.imei ? ", " + data.imei : ""}${data.descrizione ? ", " + data.descrizione : ""}${data.note ? ", " + data.note : ""}`,
+    "",
+    "I beni le vengono consegnati alle seguenti condizioni:",
+    "",
+    "a. l’uso si intende autorizzato per tutta la durata del rapporto di lavoro;",
+    "b. il bene sopra descritto deve servire esclusivamente per adempiere le mansioni lavorative assegnate",
+    "c. il dipendente si obbliga a conservare e a custodire il bene in oggetto con cura e massima",
+    "   diligenza, ed a non destinarlo ad altri usi che non siano quelli sopra previsti, a non cedere",
+    "   neppure temporaneamente l’uso del bene sopra individuato a terzi, né a titolo gratuito, né a",
+    "   titolo oneroso, e di restituire lo stesso entro il termine di cui alla lett. a), nello stato attuale,",
+    "   salvo il normale deterioramento d’uso;",
+    "d. sono a carico della società gli oneri di riparazione e le spese derivanti dall’utilizzo del suddetto",
+    "   bene",
+    "e. Il bene assegnato è, e resterà, di esclusiva proprietà della società; la lettura ed approvazione",
+    "   del presente documento, dunque, rappresenta la rinuncia a qualsiasi tipo di rivalsa sul bene stesso;",
+    "f. Tutto il traffico sviluppato di qualsiasi natura (SMS, voce, internet, ecc…) verso qualsiasi",
+    "   direttrice/destinazione è integralmente sotto la responsabilità dell’assegnatario che, accettando",
+    "   la presente, si assume tutte le responsabilità derivanti dall’utilizzo dei servizi connessi."
   ];
 
   doc.setFontSize(11);
   text.forEach((line) => {
-    if (line.startsWith("b) ") || line.startsWith("c) ") || line.startsWith("d) ") || line.startsWith("e) ") || line.startsWith("f) ")) {
+    if (line.startsWith("•") || line.startsWith("a.") || line.startsWith("b.") || line.startsWith("c.") || 
+        line.startsWith("d.") || line.startsWith("e.") || line.startsWith("f.")) {
       doc.setFont("helvetica", "normal");
-      doc.text(line, margin + 5, y);
+      doc.text(line, margin, y);
     } else {
-      doc.setFont("helvetica", "bold");
+      doc.setFont("helvetica", "normal");
       doc.text(line, margin, y);
     }
     y += 8;
   });
 
-  // Firma
+  // Data
   y += 15;
   doc.setFont("helvetica", "normal");
   doc.text(`Data, ${format(data.data, "PPP", { locale: it })}`, margin, y);
-  y += 20;
-  doc.text("L’azienda ricca-it", margin, y);
-  y += 20;
-  doc.text(`Il lavoratore ${data.nome}`, margin, y);
-
-  // Centrare orizzontalmente
-  const textWidth = doc.getStringUnitWidth(`Il lavoratore ${data.nome}`) * 11 / 72;
-  const x = (pageWidth - textWidth) / 2;
-  doc.text(`Il lavoratore ${data.nome}`, x, y);
 
   doc.save(`assegnazione_${data.seriale}.pdf`);
 };

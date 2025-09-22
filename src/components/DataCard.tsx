@@ -26,6 +26,7 @@ interface DataCardProps {
       numeroTelefono?: string;
       imei?: string;
       provenienza?: string;
+      descrizione?: string;
     }>;
   };
   onDelete: (id: string) => void;
@@ -43,6 +44,8 @@ export function DataCard({ data, onDelete }: DataCardProps) {
         data: data.data,
         numeroTelefono: bene.numeroTelefono,
         imei: bene.imei,
+        descrizione: bene.descrizione,
+        numeroRichiesta: data.numeroRichiesta,
       });
     });
   };
