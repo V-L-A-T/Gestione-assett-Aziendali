@@ -288,7 +288,7 @@ const Index = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 transition-colors duration-200">
+    <div className="min-h-screen bg-f2f2f2 dark:bg-gray-900 transition-colors duration-200">
       <header className="fixed top-0 left-0 right-0 p-4 z-50 flex justify-end items-center bg-white/80 dark:bg-gray-900/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-800">
         <ThemeToggle />
       </header>
@@ -299,7 +299,7 @@ const Index = () => {
           transition={{ duration: 0.6 }}
           className="flex flex-col items-center mb-8"
         >
-          <h1 className="text-4xl font-extrabold text-center bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-blue-800 dark:from-blue-400 dark:to-blue-600">
+          <h1 className="text-4xl font-extrabold text-center text-e21b34 dark:text-blue-400">
             Gestione Assegnazione Aziendale
           </h1>
         </motion.div>

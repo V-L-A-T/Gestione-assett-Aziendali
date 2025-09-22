@@ -133,11 +133,11 @@ export function DataForm({ onSubmit }: DataFormProps) {
   };
 
   return (
-    <div className="p-4 bg-white dark:bg-gray-800 rounded-lg shadow">
+    <div className="p-4 bg-474353 rounded-lg shadow">
       <Form {...form}>
         <form onSubmit={form.handleSubmit(handleSubmit, onError)} className="space-y-6">
           {/* Dati principali della richiesta */}
-          <div className="space-y-4 p-4 bg-gray-50 dark:bg-gray-700/50 rounded-lg border">
+          <div className="space-y-4 p-4 bg-white/80 rounded-lg border">
             <h3 className="text-lg font-semibold text-gray-700 dark:text-gray-300 mb-4">Informazioni Richiesta</h3>
             
             <div className="flex flex-col sm:flex-row gap-4">
@@ -230,7 +230,7 @@ export function DataForm({ onSubmit }: DataFormProps) {
             {beni.map((bene, index) => (
               <div 
                 key={index} 
-                className="p-4 bg-gray-50 dark:bg-gray-700/50 rounded-lg border space-y-4"
+                className="p-4 bg-white/80 rounded-lg border space-y-4"
               >
                 <div className="flex justify-between items-center">
                   <h4 className="font-medium text-gray-700 dark:text-gray-300">Bene {index + 1}</h4>
@@ -549,7 +549,7 @@ export function DataForm({ onSubmit }: DataFormProps) {
           {/* Pulsante di submit */}
           <Button
             type="submit"
-            className="w-full bg-brand-600 hover:bg-brand-700 text-white h-10"
+            className="w-full bg-e21b34 hover:bg-red-700 text-white h-10"
             disabled={isSubmitting}
           >
             {isSubmitting ? "Aggiunta in corso..." : "Aggiungi Richiesta"}
