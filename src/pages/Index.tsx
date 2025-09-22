@@ -262,7 +262,7 @@ const Index = () => {
           className="flex flex-col items-center mb-8"
         >
           <h1 className="text-4xl font-extrabold text-center bg-clip-text text-transparent bg-gradient-to-r from-brand-600 to-brand-800 dark:from-brand-400 dark:to-brand-600">
-            🏢 Gestione Assegnazione Aziendale
+            Gestione Assegnazione Aziendale
           </h1>
         </motion.div>
         <p className="text-center text-gray-600 dark:text-gray-300 mb-6 text-lg">
