@@ -23,7 +23,7 @@ const beneSchema = z.object({
   stato: z.enum(["nuovo", "vecchio"], {
     errorMap: () => ({ message: "Seleziona lo stato" }),
   }),
-  note: z.string().max(500, "Max 500 caratteri").optional(),
+  note: z.string().max(600, "Max 600 caratteri").optional(),
   numeroTelefono: z.string().optional().refine((val) => !val || /^\d{10,13}$/.test(val), {
     message: "Inserisci un numero di telefono valido (10-13 cifre)",
   }),
@@ -522,7 +522,7 @@ export function DataForm({ onSubmit }: DataFormProps) {
                       <FormControl>
                         <Input
                           placeholder="Eventuali note aggiuntive"
-                          maxLength={500}
+                          maxLength={600}
                           {...field}
                           className="w-full max-w-md text-sm h-9 mt-1"
                         />

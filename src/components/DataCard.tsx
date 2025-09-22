@@ -7,6 +7,8 @@ import { format } from "date-fns";
 import { it } from "date-fns/locale";
 import { motion } from "framer-motion";
 import { generateAssignmentPDF } from "@/components/AssignmentPDF";
+import { jsPDF } from "jspdf";
+import autoTable from "jspdf-autotable";
 
 interface DataCardProps {
   data: {
@@ -43,6 +45,63 @@ export function DataCard({ data, onDelete }: DataCardProps) {
         imei: bene.imei,
       });
     });
+  };
+
+  const handleGenerateReturnPDF = () => {
+    const doc = new jsPDF();
+    const pageWidth = doc.internal.pageSize.width;
+    const margin = 20;
+    let y = 30;
+
+    // Titolo
+    doc.setFontSize(16);
+    doc.setFont("helvetica", "bold");
+    doc.text("Oggetto: restituzione asset aziendali", margin, y);
+    y += 15;
+
+    // Testo principale
+    doc.setFontSize(12);
+    doc.setFont("helvetica", "normal");
+    const text = [
+      `Con la presente il Sig. ${data.nome} restituisce:`,
+      `${data.beni.map(bene => `${bene.categoria}, ${bene.modello}, Seriale: ${bene.seriale}`).join('; ')}`,
+      "",
+      "Dichiara di restituire l'apparecchio in buone condizioni,",
+      "salvo eventuali danni preesistenti già comunicati all'azienda.",
+      "",
+      "L'azienda prende atto della restituzione e procederà",
+      "alla verifica dello stato del bene.",
+      "",
+      "Si rilascia quietanza della restituzione del bene aziendale."
+    ];
+
+    doc.setFontSize(11);
+    text.forEach((line) => {
+      if (line.startsWith("Dichiara") || line.startsWith("L'azienda") || line.startsWith("Si rilascia")) {
+        doc.setFont("helvetica", "normal");
+        doc.text(line, margin, y);
+      } else {
+        doc.setFont("helvetica", "bold");
+        doc.text(line, margin, y);
+      }
+      y += 8;
+    });
+
+    // Firma
+    y += 15;
+    doc.setFont("helvetica", "normal");
+    doc.text(`Data, ${format(data.data, "PPP", { locale: it })}`, margin, y);
+    y += 20;
+    doc.text("L’azienda ricca-it", margin, y);
+    y += 20;
+    doc.text(`Il lavoratore ${data.nome}`, margin, y);
+
+    // Centrare orizzontalmente
+    const textWidth = doc.getStringUnitWidth(`Il lavoratore ${data.nome}`) * 11 / 72;
+    const x = (pageWidth - textWidth) / 2;
+    doc.text(`Il lavoratore ${data.nome}`, x, y);
+
+    doc.save(`restituzione_${data.beni[0].seriale}.pdf`);
   };
 
   return (
@@ -147,6 +206,15 @@ export function DataCard({ data, onDelete }: DataCardProps) {
           >
             <Printer className="h-4 w-4 mr-2" />
             PDF Assegnazione
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            className="text-green-600 hover:text-green-800 hover:bg-green-50 w-full border-green-200 dark:border-green-900"
+            onClick={handleGenerateReturnPDF}
+          >
+            <Printer className="h-4 w-4 mr-2" />
+            PDF Restituzione
           </Button>
         </CardFooter>
       </Card>
