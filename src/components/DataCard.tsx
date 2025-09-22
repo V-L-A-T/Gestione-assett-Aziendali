@@ -49,58 +49,102 @@ export function DataCard({ data, onDelete }: DataCardProps) {
     const margin = 20;
     let y = 30;
 
-    // Titolo
-    doc.setFontSize(16);
+    // Oggetto
+    doc.setFontSize(12);
     doc.setFont("helvetica", "bold");
-    doc.text("Oggetto: restituzione asset aziendali", margin, y);
+    doc.text("Oggetto: Restituzione beni aziendali", margin, y);
     y += 15;
+
+    // Saluto
+    doc.setFont("helvetica", "normal");
+    doc.text(`Egr. Sig. ${data.nome},`, margin, y);
+    y += 10;
 
     // Testo principale
-    doc.setFontSize(12);
-    doc.setFont("helvetica", "normal");
-    const text = [
-      `Con la presente il Sig. ${data.nome} restituisce:`,
-      `${data.beni.map(bene => `${bene.categoria}, ${bene.modello}, Seriale: ${bene.seriale}`).join('; ')}`,
-      "",
-      "Dichiara di restituire l'apparecchio in buone condizioni,",
-      "salvo eventuali danni preesistenti già comunicati all'azienda.",
-      "",
-      "L'azienda prende atto della restituzione e procederà",
-      "alla verifica dello stato del bene.",
-      "",
-      "Si rilascia quietanza della restituzione del bene aziendale."
-    ];
-
     doc.setFontSize(11);
-    text.forEach((line) => {
-      if (y > 270) {
-        doc.addPage();
-        y = 30;
-      }
-      
-      if (line.startsWith("Dichiara") || line.startsWith("L'azienda") || line.startsWith("Si rilascia")) {
-        doc.setFont("helvetica", "normal");
-        doc.text(line, margin, y);
-      } else {
-        doc.setFont("helvetica", "bold");
-        doc.text(line, margin, y);
-      }
+    doc.text("in riferimento al Contratto di assunzione stipulato tra le parti,", margin, y);
+    y += 8;
+    doc.text("con la presente prendiamo atto della riconsegna in data odierna", margin, y);
+    y += 8;
+    doc.text("dei seguenti beni aziendali a lei assegnati:", margin, y);
+    y += 10;
+
+    // Elenco dei beni (stesso formato del PDF di assegnazione)
+    data.beni.forEach((bene, index) => {
+      // Categoria
+      const categoriaText = `• Categoria: ${bene.categoria}`;
+      doc.setFont("helvetica", "bold");
+      doc.text(categoriaText, margin, y);
       y += 8;
+
+      // Modello
+      if (bene.modello) {
+        const modelloText = `  Modello: ${bene.modello}`;
+        doc.setFont("helvetica", "normal");
+        doc.text(modelloText, margin, y);
+        y += 8;
+      }
+
+      // Seriale
+      if (bene.seriale) {
+        const serialeText = `  Seriale: ${bene.seriale}`;
+        doc.setFont("helvetica", "normal");
+        doc.text(serialeText, margin, y);
+        y += 8;
+      }
+
+      // IMEI
+      if (bene.imei) {
+        const imeiText = `  IMEI: ${bene.imei}`;
+        doc.setFont("helvetica", "normal");
+        doc.text(imeiText, margin, y);
+        y += 8;
+      }
+
+      // Numero di telefono
+      if (bene.numeroTelefono) {
+        const telefonoText = `  Numero di Telefono: ${bene.numeroTelefono}`;
+        doc.setFont("helvetica", "normal");
+        doc.text(telefonoText, margin, y);
+        y += 8;
+      }
+
+      // Descrizione
+      if (bene.descrizione) {
+        const descrizioneText = `  Descrizione: ${bene.descrizione}`;
+        doc.setFont("helvetica", "normal");
+        doc.text(descrizioneText, margin, y);
+        y += 8;
+      }
+
+      // Note
+      if (bene.note) {
+        const noteText = `  Note: ${bene.note}`;
+        doc.setFont("helvetica", "normal");
+        doc.text(noteText, margin, y);
+        y += 8;
+      }
+
+      y += 2;
     });
 
-    // Firma
-    y += 15;
+    y += 10;
+    
+    // Attestazione
     doc.setFont("helvetica", "normal");
-    doc.text(`Data, ${format(data.data, "PPP", { locale: it })}`, margin, y);
-    y += 20;
-    doc.text("L’azienda ricca-it", margin, y);
-    y += 20;
-    doc.text(`Il lavoratore ${data.nome}`, margin, y);
+    doc.text("Come responsabile dell’Azienda il Sig. Bellio Antonio attesta", margin, y);
+    y += 8;
+    doc.text("che per quantità e stato gli oggetti sono integri e conformi", margin, y);
+    y += 8;
+    doc.text("a quanto consegnato.", margin, y);
+    y += 15;
 
-    // Centrare orizzontalmente
-    const textWidth = doc.getStringUnitWidth(`Il lavoratore ${data.nome}`) * 11 / 72;
-    const x = (pageWidth - textWidth) / 2;
-    doc.text(`Il lavoratore ${data.nome}`, x, y);
+    // Saluti
+    doc.text("Cogliamo l’occasione per porgere distinti saluti.", margin, y);
+    y += 20;
+
+    // Data
+    doc.text(`Ragusa lì ${format(new Date(), "PPP", { locale: it })}`, margin, y);
 
     doc.save(`restituzione_${data.numeroRichiesta}.pdf`);
   };

@@ -33,12 +33,10 @@ export const generateAssignmentPDF = (data: {
   doc.text(data.nome, margin, y);
   y += 15;
 
-  // Oggetto
+  // Oggetto con numero richiesta sulla stessa riga
   doc.setFont("helvetica", "bold");
-  doc.text("Oggetto: assegnazione beni aziendali", margin, y);
-  y += 5;
-  doc.setFont("helvetica", "normal");
-  doc.text(data.numeroRichiesta, margin + 85, y);
+  const oggettoText = `Oggetto: assegnazione beni aziendali ${data.numeroRichiesta}`;
+  doc.text(oggettoText, margin, y);
   y += 15;
 
   // Testo principale
