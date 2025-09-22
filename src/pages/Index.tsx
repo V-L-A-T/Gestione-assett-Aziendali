@@ -310,42 +310,9 @@ const Index = () => {
         <div className="grid gap-8 md:grid-cols-1">
           {/* Form per inserire nuove richieste */}
           <div className="space-y-6">
-            <div className="grid gap-8 md:grid-cols-1 lg:grid-cols-3">
-              <div className="lg:col-span-2 space-y-6">
+            <div className="grid gap-8 md:grid-cols-1">
+              <div className="space-y-6">
                 <DataForm onSubmit={handleAddData} />
-              </div>
-
-              <div className="lg:col-span-1 space-y-6">
-                <div className="w-full text-center">
-                  <Button
-                    onClick={handleCreatePDF}
-                    variant="outline"
-                    className="bg-red-50 hover:bg-red-100 text-red-700 dark:text-red-300 font-semibold px-8 py-6 text-lg rounded-xl border-2"
-                  >
-                    🖨️ Stampa Inventario Assegnazioni
-                  </Button>
-                </div>
-
-                <div className="w-full text-center">
-                  <Button
-                    onClick={() => setIsSearchOpen(!isSearchOpen)}
-                    variant="outline"
-                    className="bg-brand-50 hover:bg-brand-100 text-brand-700 dark:text-brand-300 font-semibold px-6 py-3 text-base rounded-lg border-2"
-                  >
-                    {isSearchOpen ? "❌ Chiudi Ricerca" : "🔍 Cerca Dati"}
-                  </Button>
-                </div>
-
-                {isSearchOpen && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    transition={{ duration: 0.3 }}
-                  >
-                    <SearchForm onSearch={handleSearch} onPrint={handleCreatePDF} />
-                  </motion.div>
-                )}
               </div>
             </div>
           </div>
@@ -379,6 +346,38 @@ const Index = () => {
               </div>
             )}
           </div>
+        </div>
+
+        <div className="text-center mt-12">
+          <h3 className="text-lg font-medium mb-4 text-gray-700 dark:text-gray-300">📊 Azioni Rapide</h3>
+          <div className="flex flex-wrap justify-center gap-6">
+            <Button
+              onClick={handleCreatePDF}
+              variant="outline"
+              className="bg-red-50 hover:bg-red-100 text-red-700 dark:text-red-300 font-semibold px-8 py-6 text-lg rounded-xl border-2 min-w-[200px]"
+            >
+              🖨️ Stampa Inventario Assegnazioni
+            </Button>
+            <Button
+              onClick={() => setIsSearchOpen(!isSearchOpen)}
+              variant="outline"
+              className="bg-brand-50 hover:bg-brand-100 text-brand-700 dark:text-brand-300 font-semibold px-6 py-3 text-base rounded-lg border-2 min-w-[140px]"
+            >
+              {isSearchOpen ? "❌ Chiudi Ricerca" : "🔍 Cerca Dati"}
+            </Button>
+          </div>
+
+          {isSearchOpen && (
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.3 }}
+              className="mt-6"
+            >
+              <SearchForm onSearch={handleSearch} onPrint={handleCreatePDF} />
+            </motion.div>
+          )}
         </div>
 
         <div className="text-center mt-12">
