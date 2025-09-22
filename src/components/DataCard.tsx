@@ -34,19 +34,12 @@ interface DataCardProps {
 
 export function DataCard({ data, onDelete }: DataCardProps) {
   const handleGeneratePDF = () => {
-    data.beni.forEach(bene => {
-      generateAssignmentPDF({
-        categoria: bene.categoria,
-        modello: bene.modello,
-        seriale: bene.seriale,
-        note: bene.note,
-        nome: data.nome,
-        data: data.data,
-        numeroTelefono: bene.numeroTelefono,
-        imei: bene.imei,
-        descrizione: bene.descrizione,
-        numeroRichiesta: data.numeroRichiesta,
-      });
+    // Genera un unico PDF con tutti i beni
+    generateAssignmentPDF({
+      beni: data.beni,
+      nome: data.nome,
+      data: data.data,
+      numeroRichiesta: data.numeroRichiesta,
     });
   };
 
@@ -80,6 +73,11 @@ export function DataCard({ data, onDelete }: DataCardProps) {
 
     doc.setFontSize(11);
     text.forEach((line) => {
+      if (y > 270) {
+        doc.addPage();
+        y = 30;
+      }
+      
       if (line.startsWith("Dichiara") || line.startsWith("L'azienda") || line.startsWith("Si rilascia")) {
         doc.setFont("helvetica", "normal");
         doc.text(line, margin, y);
@@ -104,7 +102,7 @@ export function DataCard({ data, onDelete }: DataCardProps) {
     const x = (pageWidth - textWidth) / 2;
     doc.text(`Il lavoratore ${data.nome}`, x, y);
 
-    doc.save(`restituzione_${data.beni[0].seriale}.pdf`);
+    doc.save(`restituzione_${data.numeroRichiesta}.pdf`);
   };
 
   return (

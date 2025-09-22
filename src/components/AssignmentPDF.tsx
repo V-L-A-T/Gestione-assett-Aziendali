@@ -4,15 +4,17 @@ import { format } from "date-fns";
 import { it } from "date-fns/locale";
 
 export const generateAssignmentPDF = (data: {
-  categoria: string;
-  modello: string;
-  seriale: string;
-  note?: string;
+  beni: Array<{
+    categoria: string;
+    modello: string;
+    seriale: string;
+    numeroTelefono?: string;
+    imei?: string;
+    descrizione?: string;
+    note?: string;
+  }>;
   nome: string;
   data: Date;
-  numeroTelefono?: string;
-  imei?: string;
-  descrizione?: string;
   numeroRichiesta: string;
 }) => {
   const doc = new jsPDF();
@@ -41,11 +43,45 @@ export const generateAssignmentPDF = (data: {
 
   // Testo principale
   doc.setFont("helvetica", "normal");
-  const text = [
-    `Con la presente Le viene assegnato un`,
-    "",
-    `• ${data.categoria}, ${data.modello}, ${data.seriale}${data.numeroTelefono ? ", " + data.numeroTelefono : ""}${data.imei ? ", " + data.imei : ""}${data.descrizione ? ", " + data.descrizione : ""}${data.note ? ", " + data.note : ""}`,
-    "",
+  doc.setFontSize(11);
+  
+  // Testo iniziale
+  doc.text("Con la presente Le vengono assegnati i seguenti beni:", margin, y);
+  y += 10;
+
+  // Elenco dei beni
+  data.beni.forEach((bene, index) => {
+    const items = [
+      bene.categoria,
+      bene.modello,
+      bene.seriale
+    ];
+    
+    if (bene.numeroTelefono) items.push(bene.numeroTelefono);
+    if (bene.imei) items.push(bene.imei);
+    if (bene.descrizione) items.push(bene.descrizione);
+    if (bene.note) items.push(bene.note);
+    
+    const beneText = `• ${items.join(", ")}`;
+    
+    // Controllo se il testo va a capo
+    const lines = doc.splitTextToSize(beneText, pageWidth - margin * 2);
+    lines.forEach(line => {
+      if (y > 270) {
+        doc.addPage();
+        y = 30;
+      }
+      doc.text(line, margin, y);
+      y += 8;
+    });
+    
+    y += 2;
+  });
+
+  y += 5;
+  
+  // Condizioni
+  const conditions = [
     "I beni le vengono consegnati alle seguenti condizioni:",
     "",
     "a. l’uso si intende autorizzato per tutta la durata del rapporto di lavoro;",
@@ -64,12 +100,19 @@ export const generateAssignmentPDF = (data: {
     "   la presente, si assume tutte le responsabilità derivanti dall’utilizzo dei servizi connessi."
   ];
 
-  doc.setFontSize(11);
-  text.forEach((line) => {
-    if (line.startsWith("•") || line.startsWith("a.") || line.startsWith("b.") || line.startsWith("c.") || 
+  conditions.forEach((line) => {
+    if (y > 270) {
+      doc.addPage();
+      y = 30;
+    }
+    
+    if (line.startsWith("a.") || line.startsWith("b.") || line.startsWith("c.") || 
         line.startsWith("d.") || line.startsWith("e.") || line.startsWith("f.")) {
       doc.setFont("helvetica", "normal");
       doc.text(line, margin, y);
+    } else if (line === "") {
+      y += 4;
+      return;
     } else {
       doc.setFont("helvetica", "normal");
       doc.text(line, margin, y);
@@ -82,5 +125,5 @@ export const generateAssignmentPDF = (data: {
   doc.setFont("helvetica", "normal");
   doc.text(`Data, ${format(data.data, "PPP", { locale: it })}`, margin, y);
 
-  doc.save(`assegnazione_${data.seriale}.pdf`);
+  doc.save(`assegnazione_${data.numeroRichiesta}.pdf`);
 };
