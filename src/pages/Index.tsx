@@ -307,43 +307,51 @@ const Index = () => {
           Inserisci le richieste e cerca in tempo reale.
         </p>
 
-        <div className="grid gap-8 md:grid-cols-1 lg:grid-cols-3">
-          <div className="lg:col-span-1 space-y-6">
-            <DataForm onSubmit={handleAddData} />
-            
-            <div className="w-full text-center">
-              <Button
-                onClick={handleCreatePDF}
-                variant="outline"
-                className="bg-red-50 hover:bg-red-100 text-red-700 dark:text-red-300 font-semibold px-8 py-6 text-lg rounded-xl border-2"
-              >
-                🖨️ Stampa Inventario Assegnazioni
-              </Button>
-            </div>
+        <div className="grid gap-8 md:grid-cols-1">
+          {/* Form per inserire nuove richieste */}
+          <div className="space-y-6">
+            <div className="grid gap-8 md:grid-cols-1 lg:grid-cols-3">
+              <div className="lg:col-span-2 space-y-6">
+                <DataForm onSubmit={handleAddData} />
+              </div>
 
-            <div className="w-full text-center">
-              <Button
-                onClick={() => setIsSearchOpen(!isSearchOpen)}
-                variant="outline"
-                className="bg-brand-50 hover:bg-brand-100 text-brand-700 dark:text-brand-300 font-semibold px-6 py-3 text-base rounded-lg border-2"
-              >
-                {isSearchOpen ? "❌ Chiudi Ricerca" : "🔍 Cerca Dati"}
-              </Button>
-            </div>
+              <div className="lg:col-span-1 space-y-6">
+                <div className="w-full text-center">
+                  <Button
+                    onClick={handleCreatePDF}
+                    variant="outline"
+                    className="bg-red-50 hover:bg-red-100 text-red-700 dark:text-red-300 font-semibold px-8 py-6 text-lg rounded-xl border-2"
+                  >
+                    🖨️ Stampa Inventario Assegnazioni
+                  </Button>
+                </div>
 
-            {isSearchOpen && (
-              <motion.div
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                transition={{ duration: 0.3 }}
-              >
-                <SearchForm onSearch={handleSearch} onPrint={handleCreatePDF} />
-              </motion.div>
-            )}
+                <div className="w-full text-center">
+                  <Button
+                    onClick={() => setIsSearchOpen(!isSearchOpen)}
+                    variant="outline"
+                    className="bg-brand-50 hover:bg-brand-100 text-brand-700 dark:text-brand-300 font-semibold px-6 py-3 text-base rounded-lg border-2"
+                  >
+                    {isSearchOpen ? "❌ Chiudi Ricerca" : "🔍 Cerca Dati"}
+                  </Button>
+                </div>
+
+                {isSearchOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
+                    transition={{ duration: 0.3 }}
+                  >
+                    <SearchForm onSearch={handleSearch} onPrint={handleCreatePDF} />
+                  </motion.div>
+                )}
+              </div>
+            </div>
           </div>
 
-          <div className="lg:col-span-2">
+          {/* Elenco delle richieste inserite */}
+          <div className="mt-12">
             <h2 className="text-xl font-semibold mb-4 text-gray-800 dark:text-white flex items-center gap-2">
               📄 Richieste Inserite
               <span className="text-sm bg-brand-100 dark:bg-brand-900 px-2 py-1 rounded-full text-brand-700 dark:text-brand-300">

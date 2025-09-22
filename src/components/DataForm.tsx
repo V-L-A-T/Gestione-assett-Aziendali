@@ -221,19 +221,7 @@ export function DataForm({ onSubmit }: DataFormProps) {
 
           {/* Beni della richiesta */}
           <div className="space-y-4">
-            <div className="flex justify-between items-center">
-              <h3 className="text-lg font-semibold text-gray-700 dark:text-gray-300">Beni Inclusi</h3>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={addBene}
-                className="text-green-600 hover:text-green-800 hover:bg-green-50 border-green-200 dark:border-green-900"
-              >
-                <Plus className="h-4 w-4 mr-1" />
-                Aggiungi Bene
-              </Button>
-            </div>
+            <h3 className="text-lg font-semibold text-gray-700 dark:text-gray-300">Beni Inclusi</h3>
 
             {beni.map((bene, index) => (
               <div 
@@ -507,6 +495,17 @@ export function DataForm({ onSubmit }: DataFormProps) {
               </div>
             ))}
           </div>
+
+          {/* Pulsante di aggiunta bene */}
+          <Button
+            type="button"
+            variant="outline"
+            onClick={addBene}
+            className="w-full text-green-600 hover:text-green-800 hover:bg-green-50 border-green-200 dark:border-green-900"
+          >
+            <Plus className="h-4 w-4 mr-2" />
+            Aggiungi Bene
+          </Button>
 
           {/* Pulsante di submit */}
           <Button
