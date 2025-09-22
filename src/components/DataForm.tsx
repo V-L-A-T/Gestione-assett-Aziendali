@@ -137,7 +137,7 @@ export function DataForm({ onSubmit }: DataFormProps) {
       <Form {...form}>
         <form onSubmit={form.handleSubmit(handleSubmit, onError)} className="space-y-6">
           {/* Dati principali della richiesta */}
-          <div className="space-y-4 p-4 bg-white/80 rounded-lg border">
+          <div className="space-y-4 p-4 bg-f2f2f2 rounded-lg border">
             <h3 className="text-lg font-semibold text-gray-700 dark:text-gray-300 mb-4">Informazioni Richiesta</h3>
             
             <div className="flex flex-col sm:flex-row gap-4">
@@ -230,7 +230,7 @@ export function DataForm({ onSubmit }: DataFormProps) {
             {beni.map((bene, index) => (
               <div 
                 key={index} 
-                className="p-4 bg-white/80 rounded-lg border space-y-4"
+                className="p-4 bg-f2f2f2 rounded-lg border space-y-4"
               >
                 <div className="flex justify-between items-center">
                   <h4 className="font-medium text-gray-700 dark:text-gray-300">Bene {index + 1}</h4>
