@@ -11,26 +11,18 @@ import { Calendar } from "@/components/ui/calendar";
 import { format } from "date-fns";
 import { it } from "date-fns/locale";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { CalendarIcon, Phone, Fingerprint } from "lucide-react";
+import { CalendarIcon, Plus, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 import { toast } from "sonner";
 
-const formSchema = z.object({
-  numeroRichiesta: z.string().min(1, "Obbligatorio").max(6, "Max 6 caratteri"),
-  seriale: z.string().min(1, "Obbligatorio").max(24, "Max 24 caratteri"),
+const beneSchema = z.object({
   categoria: z.string().min(1, "Seleziona una categoria"),
+  seriale: z.string().min(1, "Obbligatorio").max(24, "Max 24 caratteri"),
   modello: z.string().min(1, "Obbligatorio").max(100, "Max 100 caratteri"),
-  modelloAltro: z.string().min(1, "Specificare il tipo di bene").max(100, "Max 100 caratteri").optional(),
-  nome: z.string().min(1, "Obbligatorio").max(40, "Max 40 caratteri"),
-  data: z.date({
-    required_error: "La data è obbligatoria",
-  }),
   stato: z.enum(["nuovo", "vecchio"], {
     errorMap: () => ({ message: "Seleziona lo stato" }),
   }),
-  provenienza: z.string().optional(),
-  descrizione: z.string().max(200, "Max 200 caratteri").optional(),
   note: z.string().max(500, "Max 500 caratteri").optional(),
   numeroTelefono: z.string().optional().refine((val) => !val || /^\d{10,13}$/.test(val), {
     message: "Inserisci un numero di telefono valido (10-13 cifre)",
@@ -38,6 +30,16 @@ const formSchema = z.object({
   imei: z.string().optional().refine((val) => !val || /^\d{15}$/.test(val), {
     message: "IMEI deve essere composto da 15 cifre",
   }),
+  provenienza: z.string().optional(),
+});
+
+const formSchema = z.object({
+  numeroRichiesta: z.string().min(1, "Obbligatorio").max(6, "Max 6 caratteri"),
+  nome: z.string().min(1, "Obbligatorio").max(40, "Max 40 caratteri"),
+  data: z.date({
+    required_error: "La data è obbligatoria",
+  }),
+  beni: z.array(beneSchema).min(1, "Aggiungi almeno un bene alla richiesta"),
 });
 
 export type FormData = z.infer<typeof formSchema>;
@@ -48,61 +50,74 @@ interface DataFormProps {
 
 export function DataForm({ onSubmit }: DataFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       numeroRichiesta: "",
-      seriale: "",
-      categoria: "",
-      modello: "",
-      modelloAltro: "",
       nome: "",
       data: undefined,
-      stato: "nuovo",
-      provenienza: "",
-      descrizione: "",
-      note: "",
-      numeroTelefono: "",
-      imei: "",
+      beni: [
+        {
+          categoria: "",
+          seriale: "",
+          modello: "",
+          stato: "nuovo",
+          note: "",
+          numeroTelefono: "",
+          imei: "",
+          provenienza: "",
+        },
+      ],
     },
   });
 
-  const categoria = form.watch("categoria");
+  const beni = form.watch("beni");
+
+  const addBene = () => {
+    const newBeni = [...beni, { 
+      categoria: "", 
+      seriale: "", 
+      modello: "", 
+      stato: "nuovo", 
+      note: "", 
+      numeroTelefono: "", 
+      imei: "",
+      provenienza: ""
+    } satisfies z.infer<typeof beneSchema>];
+    form.setValue("beni", newBeni);
+  };
+
+  const removeBene = (index: number) => {
+    const newBeni = beni.filter((_, i) => i !== index);
+    form.setValue("beni", newBeni);
+  };
 
   const handleSubmit = async (data: FormData) => {
     try {
       setIsSubmitting(true);
-      setSubmitError(null);
       
-      // Se la categoria è "Altro" o "Accessori", usa il valore del campo modelloAltro
-      if ((categoria === "Altro" || categoria === "Accessori") && data.modelloAltro) {
-        data.modello = data.modelloAltro;
-      }
-
       console.log("Form valido, dati:", data);
       onSubmit(data);
       form.reset({
         numeroRichiesta: "",
-        seriale: "",
-        categoria: "",
-        modello: "",
-        modelloAltro: "",
         nome: "",
         data: undefined,
-        stato: "nuovo",
-        provenienza: "",
-        descrizione: "",
-        note: "",
-        numeroTelefono: "",
-        imei: "",
+        beni: [{
+          categoria: "",
+          seriale: "",
+          modello: "",
+          stato: "nuovo",
+          note: "",
+          numeroTelefono: "",
+          imei: "",
+          provenienza: "",
+        }],
       });
-      toast.success("✅ Dato aggiunto!");
+      toast.success("✅ Richiesta aggiunta!");
     } catch (error) {
       console.error("Errore nel submit:", error);
-      setSubmitError("Errore imprevisto");
-      toast.error("❌ Errore");
+      toast.error("❌ Errore nell'aggiunta della richiesta");
     } finally {
       setIsSubmitting(false);
     }
@@ -116,192 +131,23 @@ export function DataForm({ onSubmit }: DataFormProps) {
   return (
     <div className="p-4 bg-white dark:bg-gray-800 rounded-lg shadow">
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(handleSubmit, onError)} className="space-y-4">
-          {/* Numero Richiesta e Seriale */}
-          <div className="flex flex-col sm:flex-row gap-4">
-            <div className="flex-1 min-w-0">
-              <FormField
-                control={form.control}
-                name="numeroRichiesta"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-sm font-medium text-gray-700 dark:text-gray-300">Num. Richiesta</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="Es. REQ001"
-                        maxLength={6}
-                        {...field}
-                        className="w-full text-sm h-9 mt-1"
-                      />
-                    </FormControl>
-                    <FormMessage className="text-xs mt-1" />
-                  </FormItem>
-                )}
-              />
-            </div>
-            <div className="flex-1 min-w-0">
-              <FormField
-                control={form.control}
-                name="seriale"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-sm font-medium text-gray-700 dark:text-gray-300">Seriale</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="Inserisci seriale"
-                        maxLength={24}
-                        {...field}
-                        className="w-full text-sm h-9 mt-1"
-                      />
-                    </FormControl>
-                    <FormMessage className="text-xs mt-1" />
-                  </FormItem>
-                )}
-              />
-            </div>
-          </div>
-
-          {/* Categoria */}
-          <FormField
-            control={form.control}
-            name="categoria"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel className="text-sm font-medium text-gray-700 dark:text-gray-300">Categoria</FormLabel>
-                <RadioGroup
-                  onValueChange={field.onChange}
-                  defaultValue={field.value}
-                  className="flex flex-wrap gap-x-6 gap-y-2"
-                >
-                  <FormItem className="flex items-center space-x-2 space-y-0">
-                    <FormControl>
-                      <RadioGroupItem value="Notebook" id="notebook" />
-                    </FormControl>
-                    <FormLabel className="font-normal text-sm" htmlFor="notebook">
-                      Notebook
-                    </FormLabel>
-                  </FormItem>
-                  <FormItem className="flex items-center space-x-2 space-y-0">
-                    <FormControl>
-                      <RadioGroupItem value="Pc Fisso" id="pc-fisso" />
-                    </FormControl>
-                    <FormLabel className="font-normal text-sm" htmlFor="pc-fisso">
-                      Pc Fisso
-                    </FormLabel>
-                  </FormItem>
-                  <FormItem className="flex items-center space-x-2 space-y-0">
-                    <FormControl>
-                      <RadioGroupItem value="Smartphone" id="smartphone" />
-                    </FormControl>
-                    <FormLabel className="font-normal text-sm" htmlFor="smartphone">
-                      Smartphone
-                    </FormLabel>
-                  </FormItem>
-                  <FormItem className="flex items-center space-x-2 space-y-0">
-                    <FormControl>
-                      <RadioGroupItem value="Accessori" id="accessori" />
-                    </FormControl>
-                    <FormLabel className="font-normal text-sm" htmlFor="accessori">
-                      Accessori
-                    </FormLabel>
-                  </FormItem>
-                  <FormItem className="flex items-center space-x-2 space-y-0">
-                    <FormControl>
-                      <RadioGroupItem value="SIM" id="sim" />
-                    </FormControl>
-                    <FormLabel className="font-normal text-sm" htmlFor="sim">
-                      SIM
-                    </FormLabel>
-                  </FormItem>
-                  <FormItem className="flex items-center space-x-2 space-y-0">
-                    <FormControl>
-                      <RadioGroupItem value="Altro" id="altro" />
-                    </FormControl>
-                    <FormLabel className="font-normal text-sm" htmlFor="altro">
-                      Altro
-                    </FormLabel>
-                  </FormItem>
-                </RadioGroup>
-                <FormMessage className="text-xs mt-1" />
-              </FormItem>
-            )}
-          />
-
-          {/* Campo condizionale per SIM */}
-          {categoria === "SIM" && (
-            <div className="space-y-4 p-4 bg-gray-50 dark:bg-gray-700/50 rounded-lg border">
-              <div className="flex items-center gap-2">
-                <Phone className="h-4 w-4 text-blue-500" />
-                <span className="font-medium text-gray-700 dark:text-gray-300">Informazioni SIM</span>
-              </div>
-              
-              <FormField
-                control={form.control}
-                name="numeroTelefono"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-sm font-medium text-gray-700 dark:text-gray-300">Numero di Telefono</FormLabel>
-                    <FormControl>
-                      <div className="flex items-center gap-2">
-                        <Phone className="h-4 w-4 text-gray-500" />
-                        <Input
-                          placeholder="Inserisci numero (es. 3331234567)"
-                          {...field}
-                          className="w-full text-sm h-9 mt-1"
-                        />
-                      </div>
-                    </FormControl>
-                    <FormMessage className="text-xs mt-1" />
-                  </FormItem>
-                )}
-              />
-            </div>
-          )}
-
-          {/* Campo condizionale per Smartphone */}
-          {categoria === "Smartphone" && (
-            <div className="space-y-4 p-4 bg-gray-50 dark:bg-gray-700/50 rounded-lg border">
-              <div className="flex items-center gap-2">
-                <Fingerprint className="h-4 w-4 text-blue-500" />
-                <span className="font-medium text-gray-700 dark:text-gray-300">Informazioni Smartphone</span>
-              </div>
-              
-              <FormField
-                control={form.control}
-                name="imei"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-sm font-medium text-gray-700 dark:text-gray-300">IMEI</FormLabel>
-                    <FormControl>
-                      <div className="flex items-center gap-2">
-                        <Fingerprint className="h-4 w-4 text-gray-500" />
-                        <Input
-                          placeholder="Inserisci IMEI (15 cifre)"
-                          {...field}
-                          className="w-full text-sm h-9 mt-1"
-                        />
-                      </div>
-                    </FormControl>
-                    <FormMessage className="text-xs mt-1" />
-                  </FormItem>
-                )}
-              />
-            </div>
-          )}
-
-          {/* Modello e Descrizione */}
-          <div className="space-y-2">
+        <form onSubmit={form.handleSubmit(handleSubmit, onError)} className="space-y-6">
+          {/* Dati principali della richiesta */}
+          <div className="space-y-4 p-4 bg-gray-50 dark:bg-gray-700/50 rounded-lg border">
+            <h3 className="text-lg font-semibold text-gray-700 dark:text-gray-300 mb-4">Informazioni Richiesta</h3>
+            
             <div className="flex flex-col sm:flex-row gap-4">
               <div className="flex-1 min-w-0">
                 <FormField
                   control={form.control}
-                  name="modello"
+                  name="numeroRichiesta"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-sm font-medium text-gray-700 dark:text-gray-300">Modello</FormLabel>
+                      <FormLabel className="text-sm font-medium text-gray-700 dark:text-gray-300">Num. Richiesta</FormLabel>
                       <FormControl>
                         <Input
-                          placeholder="Inserisci modello"
+                          placeholder="Es. REQ001"
+                          maxLength={6}
                           {...field}
                           className="w-full text-sm h-9 mt-1"
                         />
@@ -311,52 +157,28 @@ export function DataForm({ onSubmit }: DataFormProps) {
                   )}
                 />
               </div>
-              {(categoria === "Accessori" || categoria === "Altro") && (
-                <div className="flex-1 min-w-0">
-                  <FormField
-                    control={form.control}
-                    name="descrizione"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-sm font-medium text-gray-700 dark:text-gray-300">Descrizione</FormLabel>
-                        <FormControl>
-                          <Input
-                            placeholder={categoria === "Accessori" ? "Specificare tipo e caratteristiche" : "Specificare caratteristiche del bene"}
-                            {...field}
-                            className="w-full text-sm h-9 mt-1"
-                          />
-                        </FormControl>
-                        <FormMessage className="text-xs mt-1" />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-              )}
+              <div className="flex-1 min-w-0">
+                <FormField
+                  control={form.control}
+                  name="nome"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-sm font-medium text-gray-700 dark:text-gray-300">Nome e Cognome</FormLabel>
+                      <FormControl>
+                        <Input
+                          placeholder="Es. Mario Rossi"
+                          maxLength={40}
+                          {...field}
+                          className="w-full text-sm h-9 mt-1"
+                        />
+                      </FormControl>
+                      <FormMessage className="text-xs mt-1" />
+                    </FormItem>
+                  )}
+                />
+              </div>
             </div>
-          </div>
 
-          {/* Nome e Data */}
-          <div className="flex flex-col sm:flex-row gap-4">
-            <div className="flex-1 min-w-0">
-              <FormField
-                control={form.control}
-                name="nome"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-sm font-medium text-gray-700 dark:text-gray-300">Nome e Cognome</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="Es. Mario Rossi"
-                        maxLength={40}
-                        {...field}
-                        className="w-full text-sm h-9 mt-1"
-                      />
-                    </FormControl>
-                    <FormMessage className="text-xs mt-1" />
-                  </FormItem>
-                )}
-              />
-            </div>
             <div className="flex-1 min-w-0">
               <FormField
                 control={form.control}
@@ -397,55 +219,285 @@ export function DataForm({ onSubmit }: DataFormProps) {
             </div>
           </div>
 
-          {/* Stato e Provenienza */}
-          <div className="flex flex-col sm:flex-row gap-4">
-            <div className="flex-1 min-w-0">
-              <FormField
-                control={form.control}
-                name="stato"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-sm font-medium text-gray-700 dark:text-gray-300">Stato del bene</FormLabel>
-                    <RadioGroup
-                      onValueChange={field.onChange}
-                      defaultValue={field.value}
-                      className="flex flex-col space-y-1"
-                    >
-                      <FormItem className="flex items-center space-x-3 space-y-0">
-                        <FormControl>
-                          <RadioGroupItem value="nuovo" id="nuovo" />
-                        </FormControl>
-                        <FormLabel className="font-normal" htmlFor="nuovo">
-                          Nuovo
-                        </FormLabel>
-                      </FormItem>
-                      <FormItem className="flex items-center space-x-3 space-y-0">
-                        <FormControl>
-                          <RadioGroupItem value="vecchio" id="vecchio" />
-                        </FormControl>
-                        <FormLabel className="font-normal" htmlFor="vecchio">
-                          Vecchio
-                        </FormLabel>
-                      </FormItem>
-                    </RadioGroup>
-                    <FormMessage className="text-xs mt-1" />
-                  </FormItem>
-                )}
-              />
+          {/* Beni della richiesta */}
+          <div className="space-y-4">
+            <div className="flex justify-between items-center">
+              <h3 className="text-lg font-semibold text-gray-700 dark:text-gray-300">Beni Inclusi</h3>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={addBene}
+                className="text-green-600 hover:text-green-800 hover:bg-green-50 border-green-200 dark:border-green-900"
+              >
+                <Plus className="h-4 w-4 mr-1" />
+                Aggiungi Bene
+              </Button>
             </div>
-            {form.watch("stato") === "vecchio" && (
-              <div className="flex-1 min-w-0">
+
+            {beni.map((bene, index) => (
+              <div 
+                key={index} 
+                className="p-4 bg-gray-50 dark:bg-gray-700/50 rounded-lg border space-y-4"
+              >
+                <div className="flex justify-between items-center">
+                  <h4 className="font-medium text-gray-700 dark:text-gray-300">Bene {index + 1}</h4>
+                  {beni.length > 1 && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => removeBene(index)}
+                      className="text-red-500 hover:text-red-700 hover:bg-red-50"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  )}
+                </div>
+
                 <FormField
                   control={form.control}
-                  name="provenienza"
+                  name={`beni.${index}.categoria`}
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-sm font-medium text-gray-700 dark:text-gray-300">Provenienza*</FormLabel>
+                      <FormLabel className="text-sm font-medium text-gray-700 dark:text-gray-300">Categoria</FormLabel>
+                      <RadioGroup
+                        onValueChange={field.onChange}
+                        defaultValue={field.value}
+                        className="flex flex-wrap gap-x-6 gap-y-2"
+                      >
+                        <FormItem className="flex items-center space-x-2 space-y-0">
+                          <FormControl>
+                            <RadioGroupItem value="Notebook" id={`notebook-${index}`} />
+                          </FormControl>
+                          <FormLabel className="font-normal text-sm" htmlFor={`notebook-${index}`}>
+                            Notebook
+                          </FormLabel>
+                        </FormItem>
+                        <FormItem className="flex items-center space-x-2 space-y-0">
+                          <FormControl>
+                            <RadioGroupItem value="Pc Fisso" id={`pc-fisso-${index}`} />
+                          </FormControl>
+                          <FormLabel className="font-normal text-sm" htmlFor={`pc-fisso-${index}`}>
+                            Pc Fisso
+                          </FormLabel>
+                        </FormItem>
+                        <FormItem className="flex items-center space-x-2 space-y-0">
+                          <FormControl>
+                            <RadioGroupItem value="Smartphone" id={`smartphone-${index}`} />
+                          </FormControl>
+                          <FormLabel className="font-normal text-sm" htmlFor={`smartphone-${index}`}>
+                            Smartphone
+                          </FormLabel>
+                        </FormItem>
+                        <FormItem className="flex items-center space-x-2 space-y-0">
+                          <FormControl>
+                            <RadioGroupItem value="Accessori" id={`accessori-${index}`} />
+                          </FormControl>
+                          <FormLabel className="font-normal text-sm" htmlFor={`accessori-${index}`}>
+                            Accessori
+                          </FormLabel>
+                        </FormItem>
+                        <FormItem className="flex items-center space-x-2 space-y-0">
+                          <FormControl>
+                            <RadioGroupItem value="SIM" id={`sim-${index}`} />
+                          </FormControl>
+                          <FormLabel className="font-normal text-sm" htmlFor={`sim-${index}`}>
+                            SIM
+                          </FormLabel>
+                        </FormItem>
+                        <FormItem className="flex items-center space-x-2 space-y-0">
+                          <FormControl>
+                            <RadioGroupItem value="Altro" id={`altro-${index}`} />
+                          </FormControl>
+                          <FormLabel className="font-normal text-sm" htmlFor={`altro-${index}`}>
+                            Altro
+                          </FormLabel>
+                        </FormItem>
+                      </RadioGroup>
+                      <FormMessage className="text-xs mt-1" />
+                    </FormItem>
+                  )}
+                />
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <FormField
+                      control={form.control}
+                      name={`beni.${index}.seriale`}
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-sm font-medium text-gray-700 dark:text-gray-300">Seriale</FormLabel>
+                          <FormControl>
+                            <Input
+                              placeholder="Inserisci seriale"
+                              maxLength={24}
+                              {...field}
+                              className="w-full text-sm h-9 mt-1"
+                            />
+                          </FormControl>
+                          <FormMessage className="text-xs mt-1" />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                  <div>
+                    <FormField
+                      control={form.control}
+                      name={`beni.${index}.modello`}
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-sm font-medium text-gray-700 dark:text-gray-300">Modello</FormLabel>
+                          <FormControl>
+                            <Input
+                              placeholder="Inserisci modello"
+                              {...field}
+                              className="w-full text-sm h-9 mt-1"
+                            />
+                          </FormControl>
+                          <FormMessage className="text-xs mt-1" />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                </div>
+
+                <FormField
+                  control={form.control}
+                  name={`beni.${index}.stato`}
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-sm font-medium text-gray-700 dark:text-gray-300">Stato del bene</FormLabel>
+                      <RadioGroup
+                        onValueChange={field.onChange}
+                        defaultValue={field.value}
+                        className="flex flex-col space-y-1"
+                      >
+                        <FormItem className="flex items-center space-x-3 space-y-0">
+                          <FormControl>
+                            <RadioGroupItem value="nuovo" id={`nuovo-${index}`} />
+                          </FormControl>
+                          <FormLabel className="font-normal" htmlFor={`nuovo-${index}`}>
+                            Nuovo
+                          </FormLabel>
+                        </FormItem>
+                        <FormItem className="flex items-center space-x-3 space-y-0">
+                          <FormControl>
+                            <RadioGroupItem value="vecchio" id={`vecchio-${index}`} />
+                          </FormControl>
+                          <FormLabel className="font-normal" htmlFor={`vecchio-${index}`}>
+                            Vecchio
+                          </FormLabel>
+                        </FormItem>
+                      </RadioGroup>
+                      <FormMessage className="text-xs mt-1" />
+                    </FormItem>
+                  )}
+                />
+
+                {/* Campo condizionale per SIM */}
+                {bene.categoria === "SIM" && (
+                  <div className="space-y-4 p-4 bg-blue-50 dark:bg-blue-900/30 rounded-lg border">
+                    <div className="flex items-center gap-2">
+                      <svg className="h-4 w-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path>
+                      </svg>
+                      <span className="font-medium text-gray-700 dark:text-gray-300">Informazioni SIM</span>
+                    </div>
+                    
+                    <FormField
+                      control={form.control}
+                      name={`beni.${index}.numeroTelefono`}
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-sm font-medium text-gray-700 dark:text-gray-300">Numero di Telefono</FormLabel>
+                          <FormControl>
+                            <div className="flex items-center gap-2">
+                              <svg className="h-4 w-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path>
+                              </svg>
+                              <Input
+                                placeholder="Inserisci numero (es. 3331234567)"
+                                {...field}
+                                className="w-full text-sm h-9 mt-1"
+                              />
+                            </div>
+                          </FormControl>
+                          <FormMessage className="text-xs mt-1" />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                )}
+
+                {/* Campo condizionale per Smartphone */}
+                {bene.categoria === "Smartphone" && (
+                  <div className="space-y-4 p-4 bg-blue-50 dark:bg-blue-900/30 rounded-lg border">
+                    <div className="flex items-center gap-2">
+                      <svg className="h-4 w-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                      </svg>
+                      <span className="font-medium text-gray-700 dark:text-gray-300">Informazioni Smartphone</span>
+                    </div>
+                    
+                    <FormField
+                      control={form.control}
+                      name={`beni.${index}.imei`}
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-sm font-medium text-gray-700 dark:text-gray-300">IMEI</FormLabel>
+                          <FormControl>
+                            <div className="flex items-center gap-2">
+                              <svg className="h-4 w-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                              </svg>
+                              <Input
+                                placeholder="Inserisci IMEI (15 cifre)"
+                                {...field}
+                                className="w-full text-sm h-9 mt-1"
+                              />
+                            </div>
+                          </FormControl>
+                          <FormMessage className="text-xs mt-1" />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                )}
+
+                {/* Provenienza per beni vecchi */}
+                {bene.stato === "vecchio" && (
+                  <FormField
+                    control={form.control}
+                    name={`beni.${index}.provenienza`}
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-sm font-medium text-gray-700 dark:text-gray-300">Provenienza*</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder="Da dove proviene il bene?"
+                            {...field}
+                            className="w-full text-sm h-9 mt-1"
+                          />
+                        </FormControl>
+                        <FormMessage className="text-xs mt-1" />
+                      </FormItem>
+                    )}
+                  />
+                )}
+
+                <FormField
+                  control={form.control}
+                  name={`beni.${index}.note`}
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-sm font-medium text-gray-700 dark:text-gray-300">Note</FormLabel>
                       <FormControl>
                         <Input
-                          placeholder="Da dove proviene il bene?"
+                          placeholder="Eventuali note aggiuntive"
+                          maxLength={500}
                           {...field}
-                          className="w-full text-sm h-9 mt-1"
+                          className="w-full max-w-md text-sm h-9 mt-1"
                         />
                       </FormControl>
                       <FormMessage className="text-xs mt-1" />
@@ -453,28 +505,8 @@ export function DataForm({ onSubmit }: DataFormProps) {
                   )}
                 />
               </div>
-            )}
+            ))}
           </div>
-
-          {/* Note */}
-          <FormField
-            control={form.control}
-            name="note"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel className="text-sm font-medium text-gray-700 dark:text-gray-300">Note</FormLabel>
-                <FormControl>
-                  <Input
-                    placeholder="Eventuali note aggiuntive"
-                    maxLength={500}
-                    {...field}
-                    className="w-full max-w-md text-sm h-9 mt-1"
-                  />
-                </FormControl>
-                <FormMessage className="text-xs mt-1" />
-              </FormItem>
-            )}
-          />
 
           {/* Pulsante di submit */}
           <Button
@@ -482,14 +514,8 @@ export function DataForm({ onSubmit }: DataFormProps) {
             className="w-full bg-brand-600 hover:bg-brand-700 text-white h-10"
             disabled={isSubmitting}
           >
-            {isSubmitting ? "Aggiunta in corso..." : "Aggiungi Dato"}
+            {isSubmitting ? "Aggiunta in corso..." : "Aggiungi Richiesta"}
           </Button>
-
-          {submitError && (
-            <p className="text-sm text-red-500 mt-2">
-              Errore: {submitError}
-            </p>
-          )}
         </form>
       </Form>
     </div>

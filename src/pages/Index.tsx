@@ -13,17 +13,20 @@ import autoTable from "jspdf-autotable";
 
 type DataItem = {
   id: string;
-  seriale: string;
-  categoria: string;
-  modello: string;
+  numeroRichiesta: string;
   nome: string;
   data: string;
-  stato: string;
-  provenienza?: string;
-  note?: string;
-  numero_richiesta?: string;
-  numeroTelefono?: string;
-  imei?: string;
+  beni: Array<{
+    id: string;
+    categoria: string;
+    seriale: string;
+    modello: string;
+    stato: string;
+    note?: string;
+    numeroTelefono?: string;
+    imei?: string;
+    provenienza?: string;
+  }>;
 };
 
 const LOCAL_STORAGE_KEY = "riccaItDataList";
@@ -62,28 +65,29 @@ const Index = () => {
   const handleAddData = (data: FormData) => {
     const newItem: DataItem = {
       id: Date.now().toString(),
-      numero_richiesta: data.numeroRichiesta,
-      seriale: data.seriale,
-      categoria: data.categoria,
-      modello: data.modello,
+      numeroRichiesta: data.numeroRichiesta,
       nome: data.nome,
       data: data.data.toISOString().split("T")[0],
-      stato: data.stato,
-      provenienza: data.provenienza,
-      note: data.note,
-      numeroTelefono: data.numeroTelefono,
-      imei: data.imei,
+      beni: data.beni.map(bene => ({
+        id: Date.now().toString() + Math.random(),
+        categoria: bene.categoria,
+        seriale: bene.seriale,
+        modello: bene.modello,
+        stato: bene.stato,
+        note: bene.note,
+        numeroTelefono: bene.numeroTelefono,
+        imei: bene.imei,
+        provenienza: bene.provenienza,
+      })),
     };
 
     setDataList([newItem, ...dataList]);
     setFilteredData([newItem, ...dataList]);
-    alert("✅ Dato aggiunto con successo!");
   };
 
   const handleDelete = (id: string) => {
     setDataList(dataList.filter((item) => item.id !== id));
     setFilteredData(filteredData.filter((item) => item.id !== id));
-    alert("🗑️ Dato eliminato");
   };
 
   const exportToCSV = () => {
@@ -92,20 +96,26 @@ const Index = () => {
       return;
     }
 
-    const headers = ["Num. Richiesta", "Seriale", "Categoria", "Modello", "Nome", "Data", "Stato", "Provenienza", "Note", "Numero Telefono", "IMEI"];
-    const rows = dataList.map((item) => [
-      item.numero_richiesta || "",
-      item.seriale,
-      item.categoria,
-      item.modello,
-      item.nome,
-      item.data,
-      item.stato,
-      item.provenienza || "",
-      item.note || "",
-      item.numeroTelefono || "",
-      item.imei || ""
-    ]);
+    const headers = ["Num. Richiesta", "Nome", "Data", "Categoria", "Modello", "Seriale", "Stato", "Provenienza", "Note", "Numero Telefono", "IMEI"];
+    const rows: string[][] = [];
+    
+    dataList.forEach(item => {
+      item.beni.forEach(bene => {
+        rows.push([
+          item.numeroRichiesta,
+          item.nome,
+          item.data,
+          bene.categoria,
+          bene.modello,
+          bene.seriale,
+          bene.stato,
+          bene.provenienza || "",
+          bene.note || "",
+          bene.numeroTelefono || "",
+          bene.imei || ""
+        ]);
+      });
+    });
 
     let csvContent = "data:text/csv;charset=utf-8,\uFEFF" + headers.join(";") + "\n";
     rows.forEach((row) => {
@@ -119,8 +129,6 @@ const Index = () => {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-
-    alert("✅ Dati esportati in formato CSV con successo!");
   };
 
   const importFromCSV = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -133,13 +141,15 @@ const Index = () => {
       const lines = text.split("\n");
       const headers = lines[0].split(";").map(h => h.trim());
 
-      const expectedHeaders = ["Num. Richiesta", "Seriale", "Categoria", "Modello", "Nome", "Data", "Stato", "Provenienza", "Note", "Numero Telefono", "IMEI"];
+      const expectedHeaders = ["Num. Richiesta", "Nome", "Data", "Categoria", "Modello", "Seriale", "Stato", "Provenienza", "Note", "Numero Telefono", "IMEI"];
       if (headers.length !== expectedHeaders.length || !expectedHeaders.every((h, i) => headers[i] === h)) {
         alert("❌ Il file CSV non ha il formato corretto.");
         return;
       }
 
       const importedData: DataItem[] = [];
+      const tempMap = new Map<string, DataItem>();
+
       for (let i = 1; i < lines.length; i++) {
         const line = lines[i].trim();
         if (!line) continue;
@@ -149,12 +159,12 @@ const Index = () => {
         if (values.length < 7) continue;
 
         const [
-          numero_richiesta,
-          seriale,
-          categoria,
-          modello,
+          numeroRichiesta,
           nome,
           data,
+          categoria,
+          modello,
+          seriale,
           stato,
           provenienza = "",
           note = "",
@@ -162,19 +172,33 @@ const Index = () => {
           imei = ""
         ] = values;
 
-        importedData.push({
-          id: Date.now() + i + "",
-          seriale,
+        // Controlla se esiste già una richiesta con questo numeroRichiesta
+        const key = `${numeroRichiesta}-${nome}-${data}`;
+        let request = tempMap.get(key);
+
+        if (!request) {
+          request = {
+            id: Date.now().toString() + Math.random(),
+            numeroRichiesta,
+            nome,
+            data,
+            beni: []
+          };
+          tempMap.set(key, request);
+          importedData.push(request);
+        }
+
+        // Aggiungi il bene alla richiesta
+        request.beni.push({
+          id: Date.now().toString() + Math.random(),
           categoria,
+          seriale,
           modello,
-          nome,
-          data,
           stato: stato as "nuovo" | "vecchio",
-          provenienza: provenienza || undefined,
           note: note || undefined,
-          numero_richiesta: numero_richiesta || undefined,
           numeroTelefono: numeroTelefono || undefined,
           imei: imei || undefined,
+          provenienza: provenienza || undefined,
         });
       }
 
@@ -187,7 +211,7 @@ const Index = () => {
         } catch (e) {
           console.error("Errore nel salvataggio locale", e);
         }
-        alert(`✅ ${importedData.length} record importati con successo!`);
+        alert(`✅ ${importedData.length} richieste importate con successo!`);
       } else {
         alert("❌ Nessun dato valido trovato nel file.");
       }
@@ -203,22 +227,29 @@ const Index = () => {
     doc.setFontSize(11);
     doc.text("Generato il: " + format(new Date(), "PPP", { locale: it }), 14, 30);
     
+    const tableData: string[][] = [];
+    filteredData.forEach(item => {
+      item.beni.forEach(bene => {
+        tableData.push([
+          item.numeroRichiesta,
+          item.nome,
+          format(new Date(item.data), 'PPP', { locale: it }),
+          bene.categoria,
+          bene.modello,
+          bene.seriale,
+          bene.stato,
+          bene.provenienza || '',
+          bene.note || '',
+          bene.numeroTelefono || '',
+          bene.imei || ''
+        ]);
+      });
+    });
+    
     autoTable(doc, {
       startY: 40,
-      head: [['Num. Richiesta', 'Seriale', 'Categoria', 'Modello', 'Nome', 'Data', 'Stato', 'Provenienza', 'Note', 'Numero Telefono', 'IMEI']],
-      body: filteredData.map(item => [
-        item.numero_richiesta || '',
-        item.seriale,
-        item.categoria,
-        item.modello,
-        item.nome,
-        format(new Date(item.data), 'PPP', { locale: it }),
-        item.stato,
-        item.provenienza || '',
-        item.note || '',
-        item.numeroTelefono || '',
-        item.imei || ''
-      ]),
+      head: [['Num. Richiesta', 'Nome', 'Data', 'Categoria', 'Modello', 'Seriale', 'Stato', 'Provenienza', 'Note', 'Numero Telefono', 'IMEI']],
+      body: tableData,
       theme: 'striped',
       styles: { fontSize: 10 },
       headStyles: { fillColor: [26, 188, 156] }
@@ -239,10 +270,17 @@ const Index = () => {
     data: Date | undefined;
   }) => {
     const results = dataList.filter((item) => {
+      // Cerca se c'è almeno un bene nella richiesta che corrisponde ai criteri
+      const matchesBene = item.beni.some(bene => {
+        return (
+          (seriale === "" || bene.seriale.toLowerCase().includes(seriale.toLowerCase())) &&
+          (provenienza === "" || bene.provenienza?.toLowerCase().includes(provenienza.toLowerCase()))
+        );
+      });
+
       return (
-        (seriale === "" || item.seriale.toLowerCase().includes(seriale.toLowerCase())) &&
+        matchesBene &&
         (nome === "" || item.nome.toLowerCase().includes(nome.toLowerCase())) &&
-        (provenienza === "" || item.provenienza?.toLowerCase().includes(provenienza.toLowerCase())) &&
         (data === undefined || item.data === format(data, "yyyy-MM-dd"))
       );
     });
@@ -266,7 +304,7 @@ const Index = () => {
           </h1>
         </motion.div>
         <p className="text-center text-gray-600 dark:text-gray-300 mb-6 text-lg">
-          Inserisci i dati dei beni e cerca in tempo reale.
+          Inserisci le richieste e cerca in tempo reale.
         </p>
 
         <div className="grid gap-8 md:grid-cols-1 lg:grid-cols-3">
@@ -307,7 +345,7 @@ const Index = () => {
 
           <div className="lg:col-span-2">
             <h2 className="text-xl font-semibold mb-4 text-gray-800 dark:text-white flex items-center gap-2">
-              📄 Dati Inseriti
+              📄 Richieste Inserite
               <span className="text-sm bg-brand-100 dark:bg-brand-900 px-2 py-1 rounded-full text-brand-700 dark:text-brand-300">
                 {filteredData.length}
               </span>
@@ -315,7 +353,7 @@ const Index = () => {
             {filteredData.length === 0 ? (
               <div className="text-center py-16 bg-white dark:bg-gray-800 rounded-xl shadow">
                 <p className="text-gray-500 dark:text-gray-400 text-lg">
-                  {isSearchOpen ? "Nessun risultato trovato." : "Nessun dato inserito."}
+                  {isSearchOpen ? "Nessun risultato trovato." : "Nessuna richiesta inserita."}
                 </p>
               </div>
             ) : (
