@@ -33,6 +33,8 @@ type DataItem = {
     operatore?: string;
     provenienza?: string;
     descrizione?: string;
+    numeroFattura?: string;
+    fornitore?: string;
   }>;
 };
 
@@ -92,6 +94,8 @@ const Index = () => {
         operatore: bene.operatore,
         provenienza: bene.provenienza,
         descrizione: bene.descrizione,
+        numeroFattura: bene.numeroFattura,
+        fornitore: bene.fornitore,
       })),
     };
 
@@ -110,7 +114,7 @@ const Index = () => {
       return;
     }
 
-    const headers = ["Num. Richiesta", "Nome", "Data", "Categoria", "Modello", "Seriale", "Stato", "Provenienza", "Note", "Numero Telefono", "IMEI"];
+    const headers = ["Num. Richiesta", "Nome", "Data", "Categoria", "Modello", "Seriale", "Stato", "Provenienza", "Note", "Numero Telefono", "IMEI", "Numero Fattura", "Fornitore"];
     const rows: string[][] = [];
     
     dataList.forEach(item => {
@@ -126,7 +130,9 @@ const Index = () => {
           bene.provenienza || "",
           bene.note || "",
           bene.numeroTelefono || "",
-          bene.imei1 || ""
+          bene.imei1 || "",
+          bene.numeroFattura || "",
+          bene.fornitore || ""
         ]);
       });
     });
@@ -155,7 +161,7 @@ const Index = () => {
       const lines = text.split("\n");
       const headers = lines[0].split(";").map(h => h.trim());
 
-      const expectedHeaders = ["Num. Richiesta", "Nome", "Data", "Categoria", "Modello", "Seriale", "Stato", "Provenienza", "Note", "Numero Telefono", "IMEI"];
+      const expectedHeaders = ["Num. Richiesta", "Nome", "Data", "Categoria", "Modello", "Seriale", "Stato", "Provenienza", "Note", "Numero Telefono", "IMEI", "Numero Fattura", "Fornitore"];
       if (headers.length !== expectedHeaders.length || !expectedHeaders.every((h, i) => headers[i] === h)) {
         alert("❌ Il file CSV non ha il formato corretto.");
         return;
@@ -184,6 +190,8 @@ const Index = () => {
           note = "",
           numeroTelefono = "",
           imei = "",
+          numeroFattura = "",
+          fornitore = "",
           descrizione = ""
         ] = values;
 
@@ -215,6 +223,8 @@ const Index = () => {
           imei1: imei || undefined,
           provenienza: provenienza || undefined,
           descrizione: descrizione || undefined,
+          numeroFattura: numeroFattura || undefined,
+          fornitore: fornitore || undefined,
         });
       }
 
@@ -257,14 +267,16 @@ const Index = () => {
           bene.provenienza || '',
           bene.note || '',
           bene.numeroTelefono || '',
-          bene.imei1 || ''
+          bene.imei1 || '',
+          bene.numeroFattura || '',
+          bene.fornitore || ''
         ]);
       });
     });
     
     autoTable(doc, {
       startY: 40,
-      head: [['Num. Richiesta', 'Nome', 'Data', 'Categoria', 'Modello', 'Seriale', 'Stato', 'Provenienza', 'Note', 'Numero Telefono', 'IMEI']],
+      head: [['Num. Richiesta', 'Nome', 'Data', 'Categoria', 'Modello', 'Seriale', 'Stato', 'Provenienza', 'Note', 'Numero Telefono', 'IMEI', 'Numero Fattura', 'Fornitore']],
       body: tableData,
       theme: 'striped',
       styles: { fontSize: 10 },
@@ -320,11 +332,11 @@ const Index = () => {
           </h1>
         </motion.div>
         <p className="text-center text-gray-600 dark:text-gray-300 mb-6 text-lg">
-          Inserisci le richieste e cerca in tempo reale.
+          Inserisci le assegnazioni e cerca in tempo reale.
         </p>
 
         <div className="grid gap-8 md:grid-cols-1">
-          {/* Form per inserire nuove richieste */}
+          {/* Form per inserire nuove assegnazioni */}
           <div className="space-y-6">
             <div className="grid gap-8 md:grid-cols-1">
               <div className="space-y-6">
@@ -356,10 +368,10 @@ const Index = () => {
             )}
           </div>
 
-          {/* Elenco delle richieste inserite */}
+          {/* Elenco delle assegnazioni inserite */}
           <div className="mt-12">
             <h2 className="text-xl font-semibold mb-4 text-gray-800 dark:text-white flex items-center gap-2">
-              📄 Richieste Inserite
+              📄 Assegnazioni Inserite
               <span className="text-sm bg-blue-100 dark:bg-blue-900/30 px-2 py-1 rounded-full text-blue-700 dark:text-blue-300">
                 {filteredData.length}
               </span>
@@ -367,7 +379,7 @@ const Index = () => {
             {filteredData.length === 0 ? (
               <div className="text-center py-16 bg-white dark:bg-gray-800 rounded-xl shadow transition-colors duration-200">
                 <p className="text-gray-500 dark:text-gray-400 text-lg">
-                  {isSearchOpen ? "Nessun risultato trovato." : "Nessuna richiesta inserita."}
+                  {isSearchOpen ? "Nessun risultato trovato." : "Nessuna assegnazione inserita."}
                 </p>
               </div>
             ) : (

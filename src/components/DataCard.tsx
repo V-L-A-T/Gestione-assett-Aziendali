@@ -27,6 +27,8 @@ interface DataCardProps {
       imei?: string;
       provenienza?: string;
       descrizione?: string;
+      numeroFattura?: string;
+      fornitore?: string;
     }>;
   };
   onDelete: (id: string) => void;
@@ -125,6 +127,22 @@ export function DataCard({ data, onDelete }: DataCardProps) {
         y += 8;
       }
 
+      // Numero Fattura
+      if (bene.numeroFattura) {
+        const numeroFatturaText = `  Numero Fattura: ${bene.numeroFattura}`;
+        doc.setFont("helvetica", "normal");
+        doc.text(numeroFatturaText, margin, y);
+        y += 8;
+      }
+
+      // Fornitore
+      if (bene.fornitore) {
+        const fornitoreText = `  Fornitore: ${bene.fornitore}`;
+        doc.setFont("helvetica", "normal");
+        doc.text(fornitoreText, margin, y);
+        y += 8;
+      }
+
       y += 2;
     });
 
@@ -200,9 +218,21 @@ export function DataCard({ data, onDelete }: DataCardProps) {
                     ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
                     : "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
                 }`}>
-                  {bene.stato === "nuovo" ? "Nuovo" : "Vecchio"}
+                  {bene.stato === "nuovo" ? "Nuovo" : "Ref."}
                 </span>
               </p>
+              {bene.stato === "nuovo" && (
+                <div className="space-y-1 bg-green-50 dark:bg-green-900/30 p-2 rounded">
+                  <p className="flex items-center gap-2 text-sm">
+                    <span className="font-medium text-green-700 dark:text-green-300">Numero Fattura:</span>
+                    <span className="text-gray-800 dark:text-gray-200">{bene.numeroFattura}</span>
+                  </p>
+                  <p className="flex items-center gap-2 text-sm">
+                    <span className="font-medium text-green-700 dark:text-green-300">Fornitore:</span>
+                    <span className="text-gray-800 dark:text-gray-200">{bene.fornitore}</span>
+                  </p>
+                </div>
+              )}
               {bene.categoria === "SIM" && bene.numeroTelefono && (
                 <p className="flex items-center gap-2 text-sm bg-green-50 dark:bg-green-900/30 p-2 rounded">
                   <Phone className="h-4 w-4 text-green-500" />
