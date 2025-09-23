@@ -295,6 +295,7 @@ export function DataForm({ onSubmit }: DataFormProps) {
                   <SelectContent>
                     <SelectItem value="Notebook">Notebook</SelectItem>
                     <SelectItem value="Pc Fisso">Pc Fisso</SelectItem>
+                    <SelectItem value="Monitor">Monitor</SelectItem>
                     <SelectItem value="Smartphone">Smartphone</SelectItem>
                     <SelectItem value="SIM">SIM</SelectItem>
                     <SelectItem value="Accessori">Accessori</SelectItem>
