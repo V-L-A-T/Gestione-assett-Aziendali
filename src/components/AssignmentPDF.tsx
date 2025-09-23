@@ -12,8 +12,6 @@ export const generateAssignmentPDF = (data: {
     imei?: string;
     descrizione?: string;
     note?: string;
-    fornitore?: string;
-    numeroFattura?: string;
     operatore?: string;
     pin?: string;
     puk?: string;
@@ -108,22 +106,6 @@ export const generateAssignmentPDF = (data: {
       doc.setFont("helvetica", "normal");
       doc.text(noteText, margin, y);
       y += 8;
-    }
-
-    // Fornitore e Numero Fattura (solo per stato "nuovo")
-    if (bene.fornitore || bene.numeroFattura) {
-      if (bene.fornitore) {
-        const fornitoreText = `  Fornitore: ${bene.fornitore}`;
-        doc.setFont("helvetica", "normal");
-        doc.text(fornitoreText, margin, y);
-        y += 8;
-      }
-      if (bene.numeroFattura) {
-        const numeroFatturaText = `  Numero Fattura: ${bene.numeroFattura}`;
-        doc.setFont("helvetica", "normal");
-        doc.text(numeroFatturaText, margin, y);
-        y += 8;
-      }
     }
 
     // Campi specifici per SIM

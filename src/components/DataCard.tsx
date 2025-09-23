@@ -8,7 +8,6 @@ import { Trash2, CalendarIcon, Tag, FileText, Printer, Phone, Fingerprint, Key, 
 import { format } from "date-fns";
 import { it } from "date-fns/locale";
 import { motion } from "framer-motion";
-import { generateAssignmentPDF } from "@/components/AssignmentPDF";
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 
@@ -46,15 +45,6 @@ interface DataCardProps {
 
 export function DataCard({ data, onDelete }: DataCardProps) {
   const handleGeneratePDF = () => {
-    generateAssignmentPDF({
-      beni: data.beni,
-      nome: data.nome,
-      data: data.data,
-      numeroRichiesta: data.numeroRichiesta,
-    });
-  };
-
-  const handleGenerateReturnPDF = () => {
     const doc = new jsPDF();
     const pageWidth = doc.internal.pageSize.width;
     const margin = 20;
@@ -126,30 +116,6 @@ export function DataCard({ data, onDelete }: DataCardProps) {
         doc.setFont("helvetica", "normal");
         doc.text(noteText, margin, y);
         y += 8;
-      }
-
-      // Provenienza (solo per stato "vecchio")
-      if (bene.stato === "vecchio" && bene.provenienza) {
-        const provenienzaText = `  Provenienza: ${bene.provenienza}`;
-        doc.setFont("helvetica", "normal");
-        doc.text(provenienzaText, margin, y);
-        y += 8;
-      }
-
-      // Fornitore e Numero Fattura (solo per stato "nuovo")
-      if (bene.stato === "nuovo" && (bene.fornitore || bene.numeroFattura)) {
-        const fornitoreText = `  Fornitore: ${bene.fornitore}`;
-        const numeroFatturaText = `  Numero Fattura: ${bene.numeroFattura}`;
-        
-        doc.setFont("helvetica", "normal");
-        if (bene.fornitore) {
-          doc.text(fornitoreText, margin, y);
-          y += 8;
-        }
-        if (bene.numeroFattura) {
-          doc.text(numeroFatturaText, margin, y);
-          y += 8;
-        }
       }
 
       // Campi specifici per SIM
@@ -411,7 +377,170 @@ export function DataCard({ data, onDelete }: DataCardProps) {
             variant="outline"
             size="sm"
             className="text-blue-600 hover:text-blue-800 hover:bg-blue-50 w-full border-blue-200 dark:border-blue-900"
-            onClick={handleGeneratePDF}
+            onClick={() => {
+              const doc = new jsPDF();
+              const pageWidth = doc.internal.pageSize.width;
+              const margin = 20;
+              let y = 30;
+
+              // Oggetto
+              doc.setFontSize(12);
+              doc.setFont("helvetica", "bold");
+              doc.text("Oggetto: assegnazione beni aziendali", margin, y);
+              y += 15;
+
+              // Saluto
+              doc.setFont("helvetica", "normal");
+              doc.text(`Gent. Sig. ${data.nome},`, margin, y);
+              y += 10;
+
+              // Testo principale
+              doc.setFontSize(11);
+              doc.text("Con la presente Le vengono assegnati i seguenti beni:", margin, y);
+              y += 10;
+
+              // Elenco dei beni
+              data.beni.forEach((bene, index) => {
+                // Categoria
+                const categoriaText = `• Categoria: ${bene.categoria}`;
+                doc.setFont("helvetica", "bold");
+                doc.text(categoriaText, margin, y);
+                y += 8;
+
+                // Modello
+                if (bene.modello) {
+                  const modelloText = `  Modello: ${bene.modello}`;
+                  doc.setFont("helvetica", "normal");
+                  doc.text(modelloText, margin, y);
+                  y += 8;
+                }
+
+                // Seriale
+                if (bene.seriale) {
+                  const serialeText = `  Seriale: ${bene.seriale}`;
+                  doc.setFont("helvetica", "normal");
+                  doc.text(serialeText, margin, y);
+                  y += 8;
+                }
+
+                // IMEI
+                if (bene.imei) {
+                  const imeiText = `  IMEI: ${bene.imei}`;
+                  doc.setFont("helvetica", "normal");
+                  doc.text(imeiText, margin, y);
+                  y += 8;
+                }
+
+                // Numero di telefono
+                if (bene.numeroTelefono) {
+                  const telefonoText = `  Numero di Telefono: ${bene.numeroTelefono}`;
+                  doc.setFont("helvetica", "normal");
+                  doc.text(telefonoText, margin, y);
+                  y += 8;
+                }
+
+                // Descrizione
+                if (bene.descrizione) {
+                  const descrizioneText = `  Descrizione: ${bene.descrizione}`;
+                  doc.setFont("helvetica", "normal");
+                  doc.text(descrizioneText, margin, y);
+                  y += 8;
+                }
+
+                // Note
+                if (bene.note) {
+                  const noteText = `  Note: ${bene.note}`;
+                  doc.setFont("helvetica", "normal");
+                  doc.text(noteText, margin, y);
+                  y += 8;
+                }
+
+                // Campi specifici per SIM
+                if (bene.categoria === "SIM") {
+                  if (bene.operatore) {
+                    const operatoreText = `  Operatore: ${bene.operatore}`;
+                    doc.setFont("helvetica", "normal");
+                    doc.text(operatoreText, margin, y);
+                    y += 8;
+                  }
+                  if (bene.pin) {
+                    const pinText = `  PIN: ${bene.pin}`;
+                    doc.setFont("helvetica", "normal");
+                    doc.text(pinText, margin, y);
+                    y += 8;
+                  }
+                  if (bene.puk) {
+                    const pukText = `  PUK: ${bene.puk}`;
+                    doc.setFont("helvetica", "normal");
+                    doc.text(pukText, margin, y);
+                    y += 8;
+                  }
+                  if (bene.iccid) {
+                    const iccidText = `  ICCID: ${bene.iccid}`;
+                    doc.setFont("helvetica", "normal");
+                    doc.text(iccidText, margin, y);
+                    y += 8;
+                  }
+                  if (bene.nmu) {
+                    const nmuText = `  NMU: ${bene.nmu}`;
+                    doc.setFont("helvetica", "normal");
+                    doc.text(nmuText, margin, y);
+                    y += 8;
+                  }
+                }
+
+                y += 2;
+              });
+
+              y += 5;
+              
+              // Condizioni
+              const conditions = [
+                "I beni le vengono consegnati alle seguenti condizioni:",
+                "",
+                "a. l’uso si intende autorizzato per tutta la durata del rapporto di lavoro;",
+                "b. il bene sopra descritto deve servire esclusivamente per adempiere le mansioni lavorative assegnate",
+                "c. il dipendente si obbliga a conservare e a custodire il bene in oggetto con cura e massima",
+                "   diligenza, ed a non destinarlo ad altri usi che non siano quelli sopra previsti, a non cedere",
+                "   neppure temporaneamente l’uso del bene sopra individuato a terzi, né a titolo gratuito, né a",
+                "   titolo oneroso, e di restituire lo stesso entro il termine di cui alla lett. a), nello stato attuale,",
+                "   salvo il normale deterioramento d’uso;",
+                "d. sono a carico della società gli oneri di riparazione e le spese derivanti dall’utilizzo del suddetto",
+                "   bene",
+                "e. Il bene assegnato è, e resterà, di esclusiva proprietà della società; la lettura ed approvazione",
+                "   del presente documento, dunque, rappresenta la rinuncia a qualsiasi tipo di rivalsa sul bene stesso;",
+                "f. Tutto il traffico sviluppato di qualsiasi natura (SMS, voce, internet, ecc…) verso qualsiasi",
+                "   direttrice/destinazione è integralmente sotto la responsabilità dell’assegnatario che, accettando",
+                "   la presente, si assume tutte le responsabilità derivanti dall’utilizzo dei servizi connessi."
+              ];
+
+              conditions.forEach((line) => {
+                if (y > 270) {
+                  doc.addPage();
+                  y = 30;
+                }
+                
+                if (line.startsWith("a.") || line.startsWith("b.") || line.startsWith("c.") || 
+                    line.startsWith("d.") || line.startsWith("e.") || line.startsWith("f.")) {
+                  doc.setFont("helvetica", "normal");
+                  doc.text(line, margin, y);
+                } else if (line === "") {
+                  y += 4;
+                  return;
+                } else {
+                  doc.setFont("helvetica", "normal");
+                  doc.text(line, margin, y);
+                }
+                y += 8;
+              });
+
+              // Data
+              y += 15;
+              doc.setFont("helvetica", "normal");
+              doc.text(`Data, ${format(new Date(), "PPP", { locale: it })}`, margin, y);
+
+              doc.save(`assegnazione_${data.numeroRichiesta}.pdf`);
+            }}
           >
             <Printer className="h-4 w-4 mr-2" />
             PDF Assegnazione
@@ -420,7 +549,7 @@ export function DataCard({ data, onDelete }: DataCardProps) {
             variant="outline"
             size="sm"
             className="text-green-600 hover:text-green-800 hover:bg-green-50 w-full border-green-200 dark:border-green-900"
-            onClick={handleGenerateReturnPDF}
+            onClick={handleGeneratePDF}
           >
             <Printer className="h-4 w-4 mr-2" />
             PDF Restituzione
