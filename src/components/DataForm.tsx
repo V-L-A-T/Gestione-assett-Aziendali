@@ -183,12 +183,12 @@ export function DataForm({ onSubmit }: DataFormProps) {
           {/* Informazioni principali */}
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="numeroRichiesta">Numero Richiesta</Label>
+              <Label htmlFor="numeroRichiesta">Riferimento</Label>
               <Input
                 id="numeroRichiesta"
                 value={numeroRichiesta}
                 onChange={(e) => setNumeroRichiesta(e.target.value)}
-                placeholder="Inserisci numero richiesta"
+                placeholder="Inserisci riferimento"
                 required
               />
             </div>
