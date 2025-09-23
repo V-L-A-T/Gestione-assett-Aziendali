@@ -49,7 +49,10 @@ export function DataCard({ data, onDelete, onUpdate }: DataCardProps) {
   };
 
   const handleSave = () => {
-    onUpdate(data.id, editedData);
+    onUpdate(data.id, {
+      ...editedData,
+      data: editedData.data.toISOString?.().split("T")[0] || editedData.data
+    });
     setIsEditing(false);
   };
 
