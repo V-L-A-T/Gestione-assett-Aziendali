@@ -44,9 +44,61 @@ Per ogni bene assegnato, è possibile registrare:
 
 ## Installazione
 
-1. Clona il repository
-2. Installa le dipendenze con `npm install`
-3. Avvia il server di sviluppo con `npm run dev`
+### Prerequisiti
+
+Prima di installare l'applicazione, assicurati di avere Node.js e npm installati sul tuo sistema.
+
+#### Per Windows:
+1. Scarica Node.js dal sito ufficiale: https://nodejs.org
+2. Esegui il file di installazione (.msi) e segui le istruzioni del wizard
+3. Durante l'installazione, assicurati di selezionare l'opzione per installare anche npm
+4. Riavvia il terminale o PowerShell dopo l'installazione
+
+#### Per Linux (Ubuntu/Debian):
+```bash
+# Aggiorna i pacchetti
+sudo apt update
+
+# Installa Node.js e npm
+sudo apt install nodejs npm
+
+# Verifica le installazioni
+node --version
+npm --version
+```
+
+Oppure puoi usare Node Version Manager (nvm) per una gestione più flessibile:
+
+```bash
+# Installa nvm
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.0/install.sh | bash
+
+# Riavvia il terminale, poi installa Node.js
+nvm install node
+```
+
+### Installazione dell'applicazione
+
+1. Clona il repository:
+```bash
+git clone https://github.com/tuo-username/gestione-assegnazione-aziendale.git
+cd gestione-assegnazione-aziendale
+```
+
+2. Installa le dipendenze:
+```bash
+npm install
+```
+
+3. Avvia il server di sviluppo:
+```bash
+npm run dev
+```
+
+4. Apri il browser e vai a:
+```
+http://localhost:5173
+```
 
 ## Licenza
 
