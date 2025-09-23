@@ -90,7 +90,7 @@ export function DataForm({ onSubmit }: DataFormProps) {
     e.preventDefault();
     
     if (!numeroRichiesta.trim()) {
-      alert("Per favore inserisci il numero di assegnazione.");
+      alert("Per favore inserisci il documento di riferimento.");
       return;
     }
     if (!nome.trim()) {
@@ -186,10 +186,10 @@ export function DataForm({ onSubmit }: DataFormProps) {
       <div className="grid gap-6 sm:grid-cols-1 md:grid-cols-2">
         <div>
           <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-            Numero Assegnazione
+            Doc riferimento Prot/Fatt
           </label>
           <Input
-            placeholder="Inserisci numero assegnazione"
+            placeholder="Inserisci documento di riferimento"
             value={numeroRichiesta}
             onChange={(e) => setNumeroRichiesta(e.target.value)}
             className="mt-1 h-10 bg-white dark:bg-gray-700"
