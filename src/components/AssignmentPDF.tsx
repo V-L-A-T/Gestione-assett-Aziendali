@@ -12,8 +12,6 @@ export const generateAssignmentPDF = (data: {
     imei?: string;
     descrizione?: string;
     note?: string;
-    numeroFattura?: string;
-    fornitore?: string;
   }>;
   nome: string;
   data: Date;
@@ -102,22 +100,6 @@ export const generateAssignmentPDF = (data: {
       const noteText = `  Note: ${bene.note}`;
       doc.setFont("helvetica", "normal");
       doc.text(noteText, margin, y);
-      y += 8;
-    }
-
-    // Numero Fattura
-    if (bene.numeroFattura) {
-      const numeroFatturaText = `  Numero Fattura: ${bene.numeroFattura}`;
-      doc.setFont("helvetica", "normal");
-      doc.text(numeroFatturaText, margin, y);
-      y += 8;
-    }
-
-    // Fornitore
-    if (bene.fornitore) {
-      const fornitoreText = `  Fornitore: ${bene.fornitore}`;
-      doc.setFont("helvetica", "normal");
-      doc.text(fornitoreText, margin, y);
       y += 8;
     }
 

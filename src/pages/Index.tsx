@@ -33,8 +33,6 @@ type DataItem = {
     operatore?: string;
     provenienza?: string;
     descrizione?: string;
-    numeroFattura?: string;
-    fornitore?: string;
   }>;
 };
 
@@ -94,8 +92,6 @@ const Index = () => {
         operatore: bene.operatore,
         provenienza: bene.provenienza,
         descrizione: bene.descrizione,
-        numeroFattura: bene.numeroFattura,
-        fornitore: bene.fornitore,
       })),
     };
 
@@ -114,7 +110,7 @@ const Index = () => {
       return;
     }
 
-    const headers = ["Num. Richiesta", "Nome", "Data", "Categoria", "Modello", "Seriale", "Stato", "Provenienza", "Note", "Numero Telefono", "IMEI", "Numero Fattura", "Fornitore"];
+    const headers = ["Num. Richiesta", "Nome", "Data", "Categoria", "Modello", "Seriale", "Stato", "Provenienza", "Note", "Numero Telefono", "IMEI"];
     const rows: string[][] = [];
     
     dataList.forEach(item => {
@@ -130,9 +126,7 @@ const Index = () => {
           bene.provenienza || "",
           bene.note || "",
           bene.numeroTelefono || "",
-          bene.imei1 || "",
-          bene.numeroFattura || "",
-          bene.fornitore || ""
+          bene.imei1 || ""
         ]);
       });
     });
@@ -161,7 +155,7 @@ const Index = () => {
       const lines = text.split("\n");
       const headers = lines[0].split(";").map(h => h.trim());
 
-      const expectedHeaders = ["Num. Richiesta", "Nome", "Data", "Categoria", "Modello", "Seriale", "Stato", "Provenienza", "Note", "Numero Telefono", "IMEI", "Numero Fattura", "Fornitore"];
+      const expectedHeaders = ["Num. Richiesta", "Nome", "Data", "Categoria", "Modello", "Seriale", "Stato", "Provenienza", "Note", "Numero Telefono", "IMEI"];
       if (headers.length !== expectedHeaders.length || !expectedHeaders.every((h, i) => headers[i] === h)) {
         alert("❌ Il file CSV non ha il formato corretto.");
         return;
@@ -190,8 +184,6 @@ const Index = () => {
           note = "",
           numeroTelefono = "",
           imei = "",
-          numeroFattura = "",
-          fornitore = "",
           descrizione = ""
         ] = values;
 
@@ -223,8 +215,6 @@ const Index = () => {
           imei1: imei || undefined,
           provenienza: provenienza || undefined,
           descrizione: descrizione || undefined,
-          numeroFattura: numeroFattura || undefined,
-          fornitore: fornitore || undefined,
         });
       }
 
@@ -267,16 +257,14 @@ const Index = () => {
           bene.provenienza || '',
           bene.note || '',
           bene.numeroTelefono || '',
-          bene.imei1 || '',
-          bene.numeroFattura || '',
-          bene.fornitore || ''
+          bene.imei1 || ''
         ]);
       });
     });
     
     autoTable(doc, {
       startY: 40,
-      head: [['Num. Richiesta', 'Nome', 'Data', 'Categoria', 'Modello', 'Seriale', 'Stato', 'Provenienza', 'Note', 'Numero Telefono', 'IMEI', 'Numero Fattura', 'Fornitore']],
+      head: [['Num. Richiesta', 'Nome', 'Data', 'Categoria', 'Modello', 'Seriale', 'Stato', 'Provenienza', 'Note', 'Numero Telefono', 'IMEI']],
       body: tableData,
       theme: 'striped',
       styles: { fontSize: 10 },
