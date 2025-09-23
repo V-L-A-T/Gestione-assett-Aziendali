@@ -331,9 +331,6 @@ export function DataForm({ onSubmit }: DataFormProps) {
                   {bene.categoria === "Smartphone" && (
                     <div className="sm:col-span-2 space-y-4">
                       <div>
-                        <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                          Numero di Telefono
-                        </label>
                         <div className="flex gap-2 mt-1">
                           <Input
                             type="tel"
@@ -345,7 +342,7 @@ export function DataForm({ onSubmit }: DataFormProps) {
                                 e.target.value
                               )
                             }
-                            placeholder="Inserisci numero di telefono"
+                            placeholder="Numero di telefono"
                             className="h-10 bg-white dark:bg-gray-700"
                           />
                         </div>
