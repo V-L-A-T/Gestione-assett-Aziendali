@@ -155,23 +155,12 @@ export function DataCard({ data, onDelete, onUpdate }: DataCardProps) {
         y += 8;
       }
 
-      // Fornitore e numero fattura (solo per stato "nuovo")
-      if (bene.stato === "nuovo" && (bene.fornitore || bene.numeroFattura)) {
-        y += 2;
-        doc.setFont("helvetica", "bold");
-        doc.text("Dati Fornitura:", margin, y);
-        y += 8;
+      // Provenienza (solo per stato "vecchio")
+      if (bene.stato === "vecchio" && bene.provenienza) {
+        const provenienzaText = `  Provenienza: ${bene.provenienza}`;
         doc.setFont("helvetica", "normal");
-        
-        if (bene.fornitore) {
-          doc.text(`  Fornitore: ${bene.fornitore}`, margin, y);
-          y += 8;
-        }
-        
-        if (bene.numeroFattura) {
-          doc.text(`  Numero Fattura: ${bene.numeroFattura}`, margin, y);
-          y += 8;
-        }
+        doc.text(provenienzaText, margin, y);
+        y += 8;
       }
 
       y += 2;
