@@ -2,6 +2,8 @@
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Trash2, CalendarIcon, Tag, FileText, Printer, Phone, Fingerprint, Edit, Save, X } from "lucide-react";
 import { format } from "date-fns";
 import { it } from "date-fns/locale";
@@ -16,6 +18,9 @@ interface DataCardProps {
     id: string;
     numeroRichiesta: string;
     nome: string;
+    sede: string;
+    area: string;
+    note: string;
     data: Date;
     beni: Array<{
       id: string;
@@ -208,6 +213,60 @@ export function DataCard({ data, onDelete, onUpdate }: DataCardProps) {
               {editedData.beni.length} bene{editedData.beni.length !== 1 ? 'i' : ''}
             </span>
           </div>
+          {isEditing ? (
+            <div className="space-y-4 mt-4">
+              <div className="grid gap-4 sm:grid-cols-1 md:grid-cols-2">
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Sede</label>
+                  <Input
+                    value={editedData.sede}
+                    onChange={(e) => setEditedData({...editedData, sede: e.target.value})}
+                    placeholder="Inserisci sede"
+                    className="bg-white dark:bg-gray-700"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Area</label>
+                  <Input
+                    value={editedData.area}
+                    onChange={(e) => setEditedData({...editedData, area: e.target.value})}
+                    placeholder="Inserisci area"
+                    className="bg-white dark:bg-gray-700"
+                  />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Note</label>
+                <Textarea
+                  value={editedData.note}
+                  onChange={(e) => setEditedData({...editedData, note: e.target.value})}
+                  placeholder="Inserisci note"
+                  className="bg-white dark:bg-gray-700"
+                />
+              </div>
+            </div>
+          ) : (
+            <div className="mt-4 space-y-2 text-sm">
+              {data.sede && (
+                <p className="flex items-center gap-2">
+                  <span className="font-medium text-gray-700 dark:text-gray-300">Sede:</span>
+                  <span className="text-brand-600 dark:text-brand-300">{data.sede}</span>
+                </p>
+              )}
+              {data.area && (
+                <p className="flex items-center gap-2">
+                  <span className="font-medium text-gray-700 dark:text-gray-300">Area:</span>
+                  <span className="text-brand-600 dark:text-brand-300">{data.area}</span>
+                </p>
+              )}
+              {data.note && (
+                <p className="flex items-center gap-2">
+                  <span className="font-medium text-gray-700 dark:text-gray-300">Note:</span>
+                  <span className="text-brand-600 dark:text-brand-300">{data.note}</span>
+                </p>
+              )}
+            </div>
+          )}
         </CardHeader>
         <CardContent className="space-y-4 flex-1">
           {editedData.beni.map((bene, index) => (

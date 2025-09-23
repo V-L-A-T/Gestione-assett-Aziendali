@@ -15,6 +15,9 @@ type DataItem = {
   id: string;
   numeroRichiesta: string;
   nome: string;
+  sede: string;
+  area: string;
+  note: string;
   data: string;
   beni: Array<{
     id: string;
@@ -74,6 +77,9 @@ const Index = () => {
       id: Date.now().toString(),
       numeroRichiesta: data.numeroRichiesta,
       nome: data.nome,
+      sede: data.sede,
+      area: data.area,
+      note: data.note,
       data: data.data.toISOString().split("T")[0],
       beni: data.beni.map(bene => ({
         id: Date.now().toString() + Math.random(),
@@ -118,7 +124,7 @@ const Index = () => {
       return;
     }
 
-    const headers = ["Num. Richiesta", "Nome", "Data", "Categoria", "Modello", "Seriale", "Stato", "Provenienza", "Note", "Numero Telefono", "IMEI"];
+    const headers = ["Num. Richiesta", "Nome", "Sede", "Area", "Note", "Data", "Categoria", "Modello", "Seriale", "Stato", "Provenienza", "Note", "Numero Telefono", "IMEI"];
     const rows: string[][] = [];
     
     dataList.forEach(item => {
@@ -126,6 +132,9 @@ const Index = () => {
         rows.push([
           item.numeroRichiesta,
           item.nome,
+          item.sede,
+          item.area,
+          item.note,
           item.data,
           bene.categoria,
           bene.modello,
@@ -163,7 +172,7 @@ const Index = () => {
       const lines = text.split("\n");
       const headers = lines[0].split(";").map(h => h.trim());
 
-      const expectedHeaders = ["Num. Richiesta", "Nome", "Data", "Categoria", "Modello", "Seriale", "Stato", "Provenienza", "Note", "Numero Telefono", "IMEI"];
+      const expectedHeaders = ["Num. Richiesta", "Nome", "Sede", "Area", "Note", "Data", "Categoria", "Modello", "Seriale", "Stato", "Provenienza", "Note", "Numero Telefono", "IMEI"];
       if (headers.length !== expectedHeaders.length || !expectedHeaders.every((h, i) => headers[i] === h)) {
         alert("❌ Il file CSV non ha il formato corretto.");
         return;
@@ -183,13 +192,16 @@ const Index = () => {
         const [
           numeroRichiesta,
           nome,
+          sede = "",
+          area = "",
+          note = "",
           data,
           categoria,
           modello,
           seriale,
           stato,
           provenienza = "",
-          note = "",
+          noteBene = "",
           numeroTelefono = "",
           imei = "",
           descrizione = ""
@@ -204,6 +216,9 @@ const Index = () => {
             id: Date.now().toString() + Math.random(),
             numeroRichiesta,
             nome,
+            sede,
+            area,
+            note,
             data,
             beni: []
           };
@@ -218,7 +233,7 @@ const Index = () => {
           seriale,
           modello,
           stato: stato as "nuovo" | "vecchio",
-          note: note || undefined,
+          note: noteBene || undefined,
           numeroTelefono: numeroTelefono || undefined,
           imei1: imei || undefined,
           provenienza: provenienza || undefined,
@@ -257,6 +272,9 @@ const Index = () => {
         tableData.push([
           item.numeroRichiesta,
           item.nome,
+          item.sede,
+          item.area,
+          item.note,
           format(new Date(item.data), 'PPP', { locale: it }),
           bene.categoria,
           bene.modello,
@@ -272,7 +290,7 @@ const Index = () => {
     
     autoTable(doc, {
       startY: 40,
-      head: [['Num. Richiesta', 'Nome', 'Data', 'Categoria', 'Modello', 'Seriale', 'Stato', 'Provenienza', 'Note', 'Numero Telefono', 'IMEI']],
+      head: [['Num. Richiesta', 'Nome', 'Sede', 'Area', 'Note', 'Data', 'Categoria', 'Modello', 'Seriale', 'Stato', 'Provenienza', 'Note', 'Numero Telefono', 'IMEI']],
       body: tableData,
       theme: 'striped',
       styles: { fontSize: 10 },
