@@ -139,14 +139,6 @@ export function DataCard({ data, onDelete, onUpdate }: DataCardProps) {
         y += 8;
       }
 
-      // Numero di telefono
-      if (bene.numeroTelefono) {
-        const telefonoText = `  Numero di Telefono: ${bene.numeroTelefono}`;
-        doc.setFont("helvetica", "normal");
-        doc.text(telefonoText, margin, y);
-        y += 8;
-      }
-
       // Descrizione
       if (bene.descrizione) {
         const descrizioneText = `  Descrizione: ${bene.descrizione}`;
