@@ -331,7 +331,7 @@ export function DataForm({ onSubmit }: DataFormProps) {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="nuovo">Nuovo</SelectItem>
-                    <SelectItem value="vecchio">Precedente assegnazione</SelectItem>
+                    <SelectItem value="vecchio">Riassegnato</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -418,24 +418,6 @@ export function DataForm({ onSubmit }: DataFormProps) {
                       value={bene.imei2}
                       onChange={(e) => updateBene(index, "imei2", e.target.value)}
                       placeholder="Inserisci IMEI 2"
-                      className="bg-white dark:bg-gray-700"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Numero di Telefono</label>
-                    <Input
-                      value={bene.numeroTelefono}
-                      onChange={(e) => updateBene(index, "numeroTelefono", e.target.value)}
-                      placeholder="Inserisci numero di telefono"
-                      className="bg-white dark:bg-gray-700"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Operatore</label>
-                    <Input
-                      value={bene.operatore}
-                      onChange={(e) => updateBene(index, "operatore", e.target.value)}
-                      placeholder="Inserisci operatore"
                       className="bg-white dark:bg-gray-700"
                     />
                   </div>
