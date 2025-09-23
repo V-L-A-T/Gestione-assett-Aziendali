@@ -12,6 +12,10 @@ export const generateAssignmentPDF = (data: {
     imei?: string;
     descrizione?: string;
     note?: string;
+    dimensioni?: string;
+    risoluzione?: string;
+    tipoSchermo?: string;
+    frequenzaAggiornamento?: string;
   }>;
   nome: string;
   data: Date;
@@ -69,6 +73,37 @@ export const generateAssignmentPDF = (data: {
       doc.setFont("helvetica", "normal");
       doc.text(serialeText, margin, y);
       y += 8;
+    }
+
+    // Specifiche Monitor
+    if (bene.categoria === "Monitor") {
+      if (bene.dimensioni) {
+        const dimensioniText = `  Dimensioni: ${bene.dimensioni}`;
+        doc.setFont("helvetica", "normal");
+        doc.text(dimensioniText, margin, y);
+        y += 8;
+      }
+      
+      if (bene.risoluzione) {
+        const risoluzioneText = `  Risoluzione: ${bene.risoluzione}`;
+        doc.setFont("helvetica", "normal");
+        doc.text(risoluzioneText, margin, y);
+        y += 8;
+      }
+      
+      if (bene.tipoSchermo) {
+        const tipoSchermoText = `  Tipo Schermo: ${bene.tipoSchermo}`;
+        doc.setFont("helvetica", "normal");
+        doc.text(tipoSchermoText, margin, y);
+        y += 8;
+      }
+      
+      if (bene.frequenzaAggiornamento) {
+        const frequenzaText = `  Frequenza Aggiornamento: ${bene.frequenzaAggiornamento}`;
+        doc.setFont("helvetica", "normal");
+        doc.text(frequenzaText, margin, y);
+        y += 8;
+      }
     }
 
     // IMEI

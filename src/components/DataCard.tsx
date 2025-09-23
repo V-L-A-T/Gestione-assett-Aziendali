@@ -34,6 +34,10 @@ interface DataCardProps {
       descrizione?: string;
       fornitore?: string;
       numeroFattura?: string;
+      dimensioni?: string;
+      risoluzione?: string;
+      tipoSchermo?: string;
+      frequenzaAggiornamento?: string;
     }>;
   };
   onDelete: (id: string) => void;
@@ -97,6 +101,37 @@ export function DataCard({ data, onDelete }: DataCardProps) {
         doc.setFont("helvetica", "normal");
         doc.text(serialeText, margin, y);
         y += 8;
+      }
+
+      // Specifiche Monitor
+      if (bene.categoria === "Monitor") {
+        if (bene.dimensioni) {
+          const dimensioniText = `  Dimensioni: ${bene.dimensioni}`;
+          doc.setFont("helvetica", "normal");
+          doc.text(dimensioniText, margin, y);
+          y += 8;
+        }
+        
+        if (bene.risoluzione) {
+          const risoluzioneText = `  Risoluzione: ${bene.risoluzione}`;
+          doc.setFont("helvetica", "normal");
+          doc.text(risoluzioneText, margin, y);
+          y += 8;
+        }
+        
+        if (bene.tipoSchermo) {
+          const tipoSchermoText = `  Tipo Schermo: ${bene.tipoSchermo}`;
+          doc.setFont("helvetica", "normal");
+          doc.text(tipoSchermoText, margin, y);
+          y += 8;
+        }
+        
+        if (bene.frequenzaAggiornamento) {
+          const frequenzaText = `  Frequenza Aggiornamento: ${bene.frequenzaAggiornamento}`;
+          doc.setFont("helvetica", "normal");
+          doc.text(frequenzaText, margin, y);
+          y += 8;
+        }
       }
 
       // IMEI
@@ -219,6 +254,35 @@ export function DataCard({ data, onDelete }: DataCardProps) {
                 <span className="font-medium text-gray-700 dark:text-gray-300">Seriale:</span>
                 <span className="text-brand-600 dark:text-brand-300 font-mono text-sm">{bene.seriale}</span>
               </p>
+              {bene.categoria === "Monitor" && (
+                <div className="p-3 bg-blue-50 dark:bg-blue-900/30 rounded-lg border border-blue-100 dark:border-blue-900/50">
+                  <h5 className="font-medium text-blue-700 dark:text-blue-300 mb-2">Specifiche Monitor</h5>
+                  {bene.dimensioni && (
+                    <p className="flex items-center gap-2 text-sm">
+                      <span className="font-medium text-gray-700 dark:text-gray-300">Dimensioni:</span>
+                      <span className="text-gray-800 dark:text-gray-200">{bene.dimensioni}</span>
+                    </p>
+                  )}
+                  {bene.risoluzione && (
+                    <p className="flex items-center gap-2 text-sm">
+                      <span className="font-medium text-gray-700 dark:text-gray-300">Risoluzione:</span>
+                      <span className="text-gray-800 dark:text-gray-200">{bene.risoluzione}</span>
+                    </p>
+                  )}
+                  {bene.tipoSchermo && (
+                    <p className="flex items-center gap-2 text-sm">
+                      <span className="font-medium text-gray-700 dark:text-gray-300">Tipo Schermo:</span>
+                      <span className="text-gray-800 dark:text-gray-200">{bene.tipoSchermo}</span>
+                    </p>
+                  )}
+                  {bene.frequenzaAggiornamento && (
+                    <p className="flex items-center gap-2 text-sm">
+                      <span className="font-medium text-gray-700 dark:text-gray-300">Frequenza Aggiornamento:</span>
+                      <span className="text-gray-800 dark:text-gray-200">{bene.frequenzaAggiornamento}</span>
+                    </p>
+                  )}
+                </div>
+              )}
               <p className="flex items-center gap-2 text-sm">
                 <span className="font-medium text-gray-700 dark:text-gray-300">Stato:</span>
                 <span className={`text-xs px-2 py-1 rounded-full font-medium ${

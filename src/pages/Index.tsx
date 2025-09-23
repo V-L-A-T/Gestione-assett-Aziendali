@@ -38,6 +38,10 @@ type DataItem = {
     descrizione?: string;
     fornitore?: string;
     numeroFattura?: string;
+    dimensioni?: string;
+    risoluzione?: string;
+    tipoSchermo?: string;
+    frequenzaAggiornamento?: string;
   }>;
 };
 
@@ -102,6 +106,10 @@ const Index = () => {
         descrizione: bene.descrizione,
         fornitore: bene.fornitore,
         numeroFattura: bene.numeroFattura,
+        dimensioni: bene.dimensioni,
+        risoluzione: bene.risoluzione,
+        tipoSchermo: bene.tipoSchermo,
+        frequenzaAggiornamento: bene.frequenzaAggiornamento,
       })),
     };
 
@@ -120,7 +128,7 @@ const Index = () => {
       return;
     }
 
-    const headers = ["Num. Richiesta", "Nome", "Sede", "Area", "Note", "Data", "Categoria", "Modello", "Seriale", "Stato", "Provenienza", "Note", "Numero Telefono", "IMEI", "Fornitore", "Numero Fattura"];
+    const headers = ["Num. Richiesta", "Nome", "Sede", "Area", "Note", "Data", "Categoria", "Modello", "Seriale", "Stato", "Provenienza", "Note", "Numero Telefono", "IMEI", "Fornitore", "Numero Fattura", "Dimensioni", "Risoluzione", "Tipo Schermo", "Frequenza Aggiornamento"];
     const rows: string[][] = [];
     
     dataList.forEach(item => {
@@ -141,7 +149,11 @@ const Index = () => {
           bene.numeroTelefono || "",
           bene.imei1 || "",
           bene.fornitore || "",
-          bene.numeroFattura || ""
+          bene.numeroFattura || "",
+          bene.dimensioni || "",
+          bene.risoluzione || "",
+          bene.tipoSchermo || "",
+          bene.frequenzaAggiornamento || ""
         ]);
       });
     });
@@ -170,7 +182,7 @@ const Index = () => {
       const lines = text.split("\n");
       const headers = lines[0].split(";").map(h => h.trim());
 
-      const expectedHeaders = ["Num. Richiesta", "Nome", "Sede", "Area", "Note", "Data", "Categoria", "Modello", "Seriale", "Stato", "Provenienza", "Note", "Numero Telefono", "IMEI", "Fornitore", "Numero Fattura"];
+      const expectedHeaders = ["Num. Richiesta", "Nome", "Sede", "Area", "Note", "Data", "Categoria", "Modello", "Seriale", "Stato", "Provenienza", "Note", "Numero Telefono", "IMEI", "Fornitore", "Numero Fattura", "Dimensioni", "Risoluzione", "Tipo Schermo", "Frequenza Aggiornamento"];
       if (headers.length !== expectedHeaders.length || !expectedHeaders.every((h, i) => headers[i] === h)) {
         alert("❌ Il file CSV non ha il formato corretto.");
         return;
@@ -204,6 +216,10 @@ const Index = () => {
           imei = "",
           fornitore = "",
           numeroFattura = "",
+          dimensioni = "",
+          risoluzione = "",
+          tipoSchermo = "",
+          frequenzaAggiornamento = "",
           descrizione = ""
         ] = values;
 
@@ -240,6 +256,10 @@ const Index = () => {
           numeroFattura: numeroFattura || undefined,
           provenienza: provenienza || undefined,
           descrizione: descrizione || undefined,
+          dimensioni: dimensioni || undefined,
+          risoluzione: risoluzione || undefined,
+          tipoSchermo: tipoSchermo || undefined,
+          frequenzaAggiornamento: frequenzaAggiornamento || undefined,
         });
       }
 
@@ -287,14 +307,18 @@ const Index = () => {
           bene.numeroTelefono || '',
           bene.imei1 || '',
           bene.fornitore || '',
-          bene.numeroFattura || ''
+          bene.numeroFattura || '',
+          bene.dimensioni || '',
+          bene.risoluzione || '',
+          bene.tipoSchermo || '',
+          bene.frequenzaAggiornamento || ''
         ]);
       });
     });
     
     autoTable(doc, {
       startY: 40,
-      head: [['Num. Richiesta', 'Nome', 'Sede', 'Area', 'Note', 'Data', 'Categoria', 'Modello', 'Seriale', 'Stato', 'Provenienza', 'Note', 'Numero Telefono', 'IMEI', 'Fornitore', 'Numero Fattura']],
+      head: [['Num. Richiesta', 'Nome', 'Sede', 'Area', 'Note', 'Data', 'Categoria', 'Modello', 'Seriale', 'Stato', 'Provenienza', 'Note', 'Numero Telefono', 'IMEI', 'Fornitore', 'Numero Fattura', 'Dimensioni', 'Risoluzione', 'Tipo Schermo', 'Frequenza Aggiornamento']],
       body: tableData,
       theme: 'striped',
       styles: { fontSize: 10 },

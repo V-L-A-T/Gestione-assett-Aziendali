@@ -32,6 +32,10 @@ export type FormData = {
     descrizione?: string;
     fornitore?: string;
     numeroFattura?: string;
+    dimensioni?: string;
+    risoluzione?: string;
+    tipoSchermo?: string;
+    frequenzaAggiornamento?: string;
   }>;
 };
 
@@ -67,6 +71,10 @@ export function DataForm({ onSubmit }: DataFormProps) {
     descrizione?: string;
     fornitore?: string;
     numeroFattura?: string;
+    dimensioni?: string;
+    risoluzione?: string;
+    tipoSchermo?: string;
+    frequenzaAggiornamento?: string;
   }>>([
     {
       categoria: "Notebook",
@@ -86,6 +94,10 @@ export function DataForm({ onSubmit }: DataFormProps) {
       descrizione: "",
       fornitore: "",
       numeroFattura: "",
+      dimensioni: "",
+      risoluzione: "",
+      tipoSchermo: "",
+      frequenzaAggiornamento: "",
     },
   ]);
 
@@ -119,6 +131,10 @@ export function DataForm({ onSubmit }: DataFormProps) {
         descrizione: "",
         fornitore: "",
         numeroFattura: "",
+        dimensioni: "",
+        risoluzione: "",
+        tipoSchermo: "",
+        frequenzaAggiornamento: "",
       },
     ]);
   };
@@ -167,6 +183,10 @@ export function DataForm({ onSubmit }: DataFormProps) {
         descrizione: "",
         fornitore: "",
         numeroFattura: "",
+        dimensioni: "",
+        risoluzione: "",
+        tipoSchermo: "",
+        frequenzaAggiornamento: "",
       },
     ]);
   };
@@ -337,6 +357,50 @@ export function DataForm({ onSubmit }: DataFormProps) {
                 </Select>
               </div>
             </div>
+
+            {bene.categoria === "Monitor" && (
+              <div className="mt-4 p-4 bg-blue-50 dark:bg-blue-900/30 rounded-lg border border-blue-100 dark:border-blue-900/50">
+                <h5 className="font-medium text-blue-700 dark:text-blue-300 mb-3">Specifiche Monitor</h5>
+                <div className="grid gap-4 sm:grid-cols-1 md:grid-cols-2">
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Dimensioni</label>
+                    <Input
+                      value={bene.dimensioni}
+                      onChange={(e) => updateBene(index, "dimensioni", e.target.value)}
+                      placeholder="Es. 27 pollici"
+                      className="bg-white dark:bg-gray-700"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Risoluzione</label>
+                    <Input
+                      value={bene.risoluzione}
+                      onChange={(e) => updateBene(index, "risoluzione", e.target.value)}
+                      placeholder="Es. 2560x1440"
+                      className="bg-white dark:bg-gray-700"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Tipo Schermo</label>
+                    <Input
+                      value={bene.tipoSchermo}
+                      onChange={(e) => updateBene(index, "tipoSchermo", e.target.value)}
+                      placeholder="Es. IPS, TN, VA"
+                      className="bg-white dark:bg-gray-700"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Frequenza Aggiornamento</label>
+                    <Input
+                      value={bene.frequenzaAggiornamento}
+                      onChange={(e) => updateBene(index, "frequenzaAggiornamento", e.target.value)}
+                      placeholder="Es. 60Hz, 144Hz"
+                      className="bg-white dark:bg-gray-700"
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
 
             {bene.categoria === "SIM" && (
               <div className="mt-4 p-4 bg-blue-50 dark:bg-blue-900/30 rounded-lg border border-blue-100 dark:border-blue-900/50">
