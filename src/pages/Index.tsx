@@ -320,11 +320,11 @@ const Index = () => {
           </h1>
         </motion.div>
         <p className="text-center text-gray-600 dark:text-gray-300 mb-6 text-lg">
-          Inserisci le richieste e cerca in tempo reale.
+          Inserisci le assegnazioni e cerca in tempo reale.
         </p>
 
         <div className="grid gap-8 md:grid-cols-1">
-          {/* Form per inserire nuove richieste */}
+          {/* Form per inserire nuove assegnazioni */}
           <div className="space-y-6">
             <div className="grid gap-8 md:grid-cols-1">
               <div className="space-y-6">
@@ -356,10 +356,10 @@ const Index = () => {
             )}
           </div>
 
-          {/* Elenco delle richieste inserite */}
+          {/* Elenco delle assegnazioni inserite */}
           <div className="mt-12">
             <h2 className="text-xl font-semibold mb-4 text-gray-800 dark:text-white flex items-center gap-2">
-              📄 Richieste Inserite
+              📄 Assegnazioni Inserite
               <span className="text-sm bg-blue-100 dark:bg-blue-900/30 px-2 py-1 rounded-full text-blue-700 dark:text-blue-300">
                 {filteredData.length}
               </span>
@@ -367,7 +367,7 @@ const Index = () => {
             {filteredData.length === 0 ? (
               <div className="text-center py-16 bg-white dark:bg-gray-800 rounded-xl shadow transition-colors duration-200">
                 <p className="text-gray-500 dark:text-gray-400 text-lg">
-                  {isSearchOpen ? "Nessun risultato trovato." : "Nessuna richiesta inserita."}
+                  {isSearchOpen ? "Nessun risultato trovato." : "Nessuna assegnazione inserita."}
                 </p>
               </div>
             ) : (
