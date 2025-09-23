@@ -290,7 +290,7 @@ export function DataCard({ data, onDelete, onUpdate }: DataCardProps) {
                     ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
                     : "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
                 }`}>
-                  {bene.stato === "nuovo" ? "Nuovo" : "Vecchio"}
+                  {bene.stato === "nuovo" ? "Nuovo" : "Riassegnato"}
                 </span>
               </p>
               {bene.categoria === "SIM" && bene.numeroTelefono && (
@@ -350,6 +350,15 @@ export function DataCard({ data, onDelete, onUpdate }: DataCardProps) {
           >
             <Printer className="h-4 w-4 mr-2" />
             PDF Restituzione
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            className="text-purple-600 hover:text-purple-800 hover:bg-purple-50 w-full border-purple-200 dark:border-purple-900"
+            onClick={handleEdit}
+          >
+            <Edit className="h-4 w-4 mr-2" />
+            Modifica Assegnazione
           </Button>
         </CardFooter>
       </Card>
