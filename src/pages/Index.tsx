@@ -109,14 +109,6 @@ const Index = () => {
     setFilteredData([newItem, ...dataList]);
   };
 
-  const handleUpdate = (id: string, updatedData: any) => {
-    const updatedList = dataList.map(item => 
-      item.id === id ? updatedData : item
-    );
-    setDataList(updatedList);
-    setFilteredData(updatedList);
-  };
-
   const handleDelete = (id: string) => {
     setDataList(dataList.filter((item) => item.id !== id));
     setFilteredData(filteredData.filter((item) => item.id !== id));
@@ -418,7 +410,6 @@ const Index = () => {
                       data: new Date(item.data),
                     }}
                     onDelete={() => handleDelete(item.id)}
-                    onUpdate={handleUpdate}
                   />
                 ))}
               </div>

@@ -4,14 +4,13 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter }
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Trash2, CalendarIcon, Tag, FileText, Printer, Phone, Fingerprint, Edit, Save, X } from "lucide-react";
+import { Trash2, CalendarIcon, Tag, FileText, Printer, Phone, Fingerprint } from "lucide-react";
 import { format } from "date-fns";
 import { it } from "date-fns/locale";
 import { motion } from "framer-motion";
 import { generateAssignmentPDF } from "@/components/AssignmentPDF";
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
-import { useState } from "react";
 
 interface DataCardProps {
   data: {
@@ -38,46 +37,15 @@ interface DataCardProps {
     }>;
   };
   onDelete: (id: string) => void;
-  onUpdate: (id: string, updatedData: any) => void;
 }
 
-export function DataCard({ data, onDelete, onUpdate }: DataCardProps) {
-  const [isEditing, setIsEditing] = useState(false);
-  const [editedData, setEditedData] = useState(data);
-
-  const handleEdit = () => {
-    setEditedData(data);
-    setIsEditing(true);
-  };
-
-  const handleCancel = () => {
-    setIsEditing(false);
-    setEditedData(data);
-  };
-
-  const handleSave = () => {
-    onUpdate(data.id, {
-      ...editedData,
-      data: editedData.data.toISOString?.().split("T")[0] || editedData.data
-    });
-    setIsEditing(false);
-  };
-
-  const handleBeneChange = (beneId: string, field: string, value: string) => {
-    setEditedData({
-      ...editedData,
-      beni: editedData.beni.map(bene =>
-        bene.id === beneId ? { ...bene, [field]: value } : bene
-      )
-    });
-  };
-
+export function DataCard({ data, onDelete }: DataCardProps) {
   const handleGeneratePDF = () => {
     generateAssignmentPDF({
-      beni: editedData.beni,
-      nome: editedData.nome,
-      data: editedData.data,
-      numeroRichiesta: editedData.numeroRichiesta,
+      beni: data.beni,
+      nome: data.nome,
+      data: data.data,
+      numeroRichiesta: data.numeroRichiesta,
     });
   };
 
@@ -95,7 +63,7 @@ export function DataCard({ data, onDelete, onUpdate }: DataCardProps) {
 
     // Saluto
     doc.setFont("helvetica", "normal");
-    doc.text(`Egr. Sig. ${editedData.nome},`, margin, y);
+    doc.text(`Egr. Sig. ${data.nome},`, margin, y);
     y += 10;
 
     // Testo principale
@@ -108,7 +76,7 @@ export function DataCard({ data, onDelete, onUpdate }: DataCardProps) {
     y += 10;
 
     // Elenco dei beni
-    editedData.beni.forEach((bene, index) => {
+    data.beni.forEach((bene, index) => {
       // Categoria
       const categoriaText = `• Categoria: ${bene.categoria}`;
       doc.setFont("helvetica", "bold");
@@ -184,7 +152,7 @@ export function DataCard({ data, onDelete, onUpdate }: DataCardProps) {
     // Data
     doc.text(`Ragusa lì ${format(new Date(), "PPP", { locale: it })}`, margin, y);
 
-    doc.save(`restituzione_${editedData.numeroRichiesta}.pdf`);
+    doc.save(`restituzione_${data.numeroRichiesta}.pdf`);
   };
 
   return (
@@ -201,77 +169,43 @@ export function DataCard({ data, onDelete, onUpdate }: DataCardProps) {
               <div className="flex items-center gap-2 mb-1">
                 <Tag className="h-3 w-3 text-brand-500" />
                 <span className="text-xs font-medium text-brand-600 dark:text-brand-300 bg-brand-50 dark:bg-brand-900/30 px-2 py-1 rounded">
-                  {editedData.numeroRichiesta}
+                  {data.numeroRichiesta}
                 </span>
               </div>
               <CardTitle className="text-lg font-bold text-brand-700 dark:text-brand-400">
-                Richiesta di {editedData.nome}
+                Richiesta di {data.nome}
               </CardTitle>
               <CardDescription className="text-sm">
-                {format(new Date(editedData.data), "PPP", { locale: it })}
+                {format(new Date(data.data), "PPP", { locale: it })}
               </CardDescription>
             </div>
             <span className="text-xs px-2 py-1 rounded-full font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
-              {editedData.beni.length} bene{editedData.beni.length !== 1 ? 'i' : ''}
+              {data.beni.length} bene{data.beni.length !== 1 ? 'i' : ''}
             </span>
           </div>
-          {isEditing ? (
-            <div className="space-y-4 mt-4">
-              <div className="grid gap-4 sm:grid-cols-1 md:grid-cols-2">
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Sede</label>
-                  <Input
-                    value={editedData.sede}
-                    onChange={(e) => setEditedData({...editedData, sede: e.target.value})}
-                    placeholder="Inserisci sede"
-                    className="bg-white dark:bg-gray-700"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Area</label>
-                  <Input
-                    value={editedData.area}
-                    onChange={(e) => setEditedData({...editedData, area: e.target.value})}
-                    placeholder="Inserisci area"
-                    className="bg-white dark:bg-gray-700"
-                  />
-                </div>
-              </div>
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Note</label>
-                <Textarea
-                  value={editedData.note}
-                  onChange={(e) => setEditedData({...editedData, note: e.target.value})}
-                  placeholder="Inserisci note"
-                  className="bg-white dark:bg-gray-700"
-                />
-              </div>
-            </div>
-          ) : (
-            <div className="mt-4 space-y-2 text-sm">
-              {data.sede && (
-                <p className="flex items-center gap-2">
-                  <span className="font-medium text-gray-700 dark:text-gray-300">Sede:</span>
-                  <span className="text-brand-600 dark:text-brand-300">{data.sede}</span>
-                </p>
-              )}
-              {data.area && (
-                <p className="flex items-center gap-2">
-                  <span className="font-medium text-gray-700 dark:text-gray-300">Area:</span>
-                  <span className="text-brand-600 dark:text-brand-300">{data.area}</span>
-                </p>
-              )}
-              {data.note && (
-                <p className="flex items-center gap-2">
-                  <span className="font-medium text-gray-700 dark:text-gray-300">Note:</span>
-                  <span className="text-brand-600 dark:text-brand-300">{data.note}</span>
-                </p>
-              )}
-            </div>
-          )}
+          <div className="mt-4 space-y-2 text-sm">
+            {data.sede && (
+              <p className="flex items-center gap-2">
+                <span className="font-medium text-gray-700 dark:text-gray-300">Sede:</span>
+                <span className="text-brand-600 dark:text-brand-300">{data.sede}</span>
+              </p>
+            )}
+            {data.area && (
+              <p className="flex items-center gap-2">
+                <span className="font-medium text-gray-700 dark:text-gray-300">Area:</span>
+                <span className="text-brand-600 dark:text-brand-300">{data.area}</span>
+              </p>
+            )}
+            {data.note && (
+              <p className="flex items-center gap-2">
+                <span className="font-medium text-gray-700 dark:text-gray-300">Note:</span>
+                <span className="text-brand-600 dark:text-brand-300">{data.note}</span>
+              </p>
+            )}
+          </div>
         </CardHeader>
         <CardContent className="space-y-4 flex-1">
-          {editedData.beni.map((bene, index) => (
+          {data.beni.map((bene, index) => (
             <div key={bene.id} className="border-l-2 border-l-gray-200 dark:border-l-gray-700 pl-4 py-2 space-y-2">
               <div className="flex items-center gap-2">
                 <Tag className="h-4 w-4 text-gray-500" />
@@ -369,15 +303,6 @@ export function DataCard({ data, onDelete, onUpdate }: DataCardProps) {
           >
             <Printer className="h-4 w-4 mr-2" />
             PDF Restituzione
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            className="text-purple-600 hover:text-purple-800 hover:bg-purple-50 w-full border-purple-200 dark:border-purple-900"
-            onClick={handleEdit}
-          >
-            <Edit className="h-4 w-4 mr-2" />
-            Modifica Assegnazione
           </Button>
         </CardFooter>
       </Card>
