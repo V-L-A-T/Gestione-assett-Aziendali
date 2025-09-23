@@ -437,6 +437,62 @@ export function DataForm({ onSubmit }: DataFormProps) {
                           className="bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
                         />
                       </div>
+
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                          PIN
+                        </label>
+                        <Input
+                          value={bene.pin || ""}
+                          onChange={(e) =>
+                            handleBeneChange(index, "pin", e.target.value)
+                          }
+                          placeholder="Inserisci PIN"
+                          className="bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
+                        />
+                      </div>
+
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                          PUK
+                        </label>
+                        <Input
+                          value={bene.puk || ""}
+                          onChange={(e) =>
+                            handleBeneChange(index, "puk", e.target.value)
+                          }
+                          placeholder="Inserisci PUK"
+                          className="bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
+                        />
+                      </div>
+
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                          ICCID
+                        </label>
+                        <Input
+                          value={bene.iccid || ""}
+                          onChange={(e) =>
+                            handleBeneChange(index, "iccid", e.target.value)
+                          }
+                          placeholder="Inserisci ICCID"
+                          className="bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
+                        />
+                      </div>
+
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                          NMU
+                        </label>
+                        <Input
+                          value={bene.nmu || ""}
+                          onChange={(e) =>
+                            handleBeneChange(index, "nmu", e.target.value)
+                          }
+                          placeholder="Inserisci NMU"
+                          className="bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
+                        />
+                      </div>
                     </>
                   )}
 

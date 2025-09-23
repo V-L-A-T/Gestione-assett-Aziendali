@@ -14,6 +14,11 @@ export const generateAssignmentPDF = (data: {
     note?: string;
     fornitore?: string;
     numeroFattura?: string;
+    operatore?: string;
+    pin?: string;
+    puk?: string;
+    iccid?: string;
+    nmu?: string;
   }>;
   nome: string;
   data: Date;
@@ -117,6 +122,40 @@ export const generateAssignmentPDF = (data: {
         const numeroFatturaText = `  Numero Fattura: ${bene.numeroFattura}`;
         doc.setFont("helvetica", "normal");
         doc.text(numeroFatturaText, margin, y);
+        y += 8;
+      }
+    }
+
+    // Campi specifici per SIM
+    if (bene.categoria === "SIM") {
+      if (bene.operatore) {
+        const operatoreText = `  Operatore: ${bene.operatore}`;
+        doc.setFont("helvetica", "normal");
+        doc.text(operatoreText, margin, y);
+        y += 8;
+      }
+      if (bene.pin) {
+        const pinText = `  PIN: ${bene.pin}`;
+        doc.setFont("helvetica", "normal");
+        doc.text(pinText, margin, y);
+        y += 8;
+      }
+      if (bene.puk) {
+        const pukText = `  PUK: ${bene.puk}`;
+        doc.setFont("helvetica", "normal");
+        doc.text(pukText, margin, y);
+        y += 8;
+      }
+      if (bene.iccid) {
+        const iccidText = `  ICCID: ${bene.iccid}`;
+        doc.setFont("helvetica", "normal");
+        doc.text(iccidText, margin, y);
+        y += 8;
+      }
+      if (bene.nmu) {
+        const nmuText = `  NMU: ${bene.nmu}`;
+        doc.setFont("helvetica", "normal");
+        doc.text(nmuText, margin, y);
         y += 8;
       }
     }

@@ -4,7 +4,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter }
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Trash2, CalendarIcon, Tag, FileText, Printer, Phone, Fingerprint } from "lucide-react";
+import { Trash2, CalendarIcon, Tag, FileText, Printer, Phone, Fingerprint, Key, Lock } from "lucide-react";
 import { format } from "date-fns";
 import { it } from "date-fns/locale";
 import { motion } from "framer-motion";
@@ -30,6 +30,11 @@ interface DataCardProps {
       note?: string;
       numeroTelefono?: string;
       imei?: string;
+      pin?: string;
+      puk?: string;
+      iccid?: string;
+      nmu?: string;
+      operatore?: string;
       provenienza?: string;
       descrizione?: string;
       fornitore?: string;
@@ -143,6 +148,46 @@ export function DataCard({ data, onDelete }: DataCardProps) {
         }
         if (bene.numeroFattura) {
           doc.text(numeroFatturaText, margin, y);
+          y += 8;
+        }
+      }
+
+      // Campi specifici per SIM
+      if (bene.categoria === "SIM") {
+        if (bene.numeroTelefono) {
+          const telefonoText = `  Numero di Telefono: ${bene.numeroTelefono}`;
+          doc.setFont("helvetica", "normal");
+          doc.text(telefonoText, margin, y);
+          y += 8;
+        }
+        if (bene.operatore) {
+          const operatoreText = `  Operatore: ${bene.operatore}`;
+          doc.setFont("helvetica", "normal");
+          doc.text(operatoreText, margin, y);
+          y += 8;
+        }
+        if (bene.pin) {
+          const pinText = `  PIN: ${bene.pin}`;
+          doc.setFont("helvetica", "normal");
+          doc.text(pinText, margin, y);
+          y += 8;
+        }
+        if (bene.puk) {
+          const pukText = `  PUK: ${bene.puk}`;
+          doc.setFont("helvetica", "normal");
+          doc.text(pukText, margin, y);
+          y += 8;
+        }
+        if (bene.iccid) {
+          const iccidText = `  ICCID: ${bene.iccid}`;
+          doc.setFont("helvetica", "normal");
+          doc.text(iccidText, margin, y);
+          y += 8;
+        }
+        if (bene.nmu) {
+          const nmuText = `  NMU: ${bene.nmu}`;
+          doc.setFont("helvetica", "normal");
+          doc.text(nmuText, margin, y);
           y += 8;
         }
       }
@@ -279,12 +324,55 @@ export function DataCard({ data, onDelete }: DataCardProps) {
                   )}
                 </div>
               )}
-              {bene.categoria === "SIM" && bene.numeroTelefono && (
-                <p className="flex items-center gap-2 text-sm bg-green-50 dark:bg-green-900/30 p-2 rounded">
-                  <Phone className="h-4 w-4 text-green-500" />
-                  <span className="font-medium text-green-700 dark:text-green-300">Numero di Telefono:</span>
-                  <span className="text-gray-800 dark:text-gray-200">{bene.numeroTelefono}</span>
-                </p>
+              {bene.categoria === "SIM" && (
+                <div className="space-y-2 p-3 bg-purple-50 dark:bg-purple-900/30 rounded-lg border border-purple-100 dark:border-purple-900/50">
+                  <h5 className="font-medium text-purple-700 dark:text-purple-300 flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
+                      <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+                      <line x1="12" y1="18" x2="12" y2="18"></line>
+                    </svg>
+                    Dati SIM
+                  </h5>
+                  {bene.numeroTelefono && (
+                    <p className="flex items-center gap-2 text-sm">
+                      <Phone className="h-4 w-4 text-purple-500" />
+                      <span className="font-medium text-purple-700 dark:text-purple-300">Numero di Telefono:</span>
+                      <span className="text-gray-800 dark:text-gray-200">{bene.numeroTelefono}</span>
+                    </p>
+                  )}
+                  {bene.operatore && (
+                    <p className="flex items-center gap-2 text-sm">
+                      <span className="font-medium text-purple-700 dark:text-purple-300">Operatore:</span>
+                      <span className="text-gray-800 dark:text-gray-200">{bene.operatore}</span>
+                    </p>
+                  )}
+                  {bene.pin && (
+                    <p className="flex items-center gap-2 text-sm">
+                      <Key className="h-4 w-4 text-purple-500" />
+                      <span className="font-medium text-purple-700 dark:text-purple-300">PIN:</span>
+                      <span className="text-gray-800 dark:text-gray-200">{bene.pin}</span>
+                    </p>
+                  )}
+                  {bene.puk && (
+                    <p className="flex items-center gap-2 text-sm">
+                      <Lock className="h-4 w-4 text-purple-500" />
+                      <span className="font-medium text-purple-700 dark:text-purple-300">PUK:</span>
+                      <span className="text-gray-800 dark:text-gray-200">{bene.puk}</span>
+                    </p>
+                  )}
+                  {bene.iccid && (
+                    <p className="flex items-center gap-2 text-sm">
+                      <span className="font-medium text-purple-700 dark:text-purple-300">ICCID:</span>
+                      <span className="text-gray-800 dark:text-gray-200">{bene.iccid}</span>
+                    </p>
+                  )}
+                  {bene.nmu && (
+                    <p className="flex items-center gap-2 text-sm">
+                      <span className="font-medium text-purple-700 dark:text-purple-300">NMU:</span>
+                      <span className="text-gray-800 dark:text-gray-200">{bene.nmu}</span>
+                    </p>
+                  )}
+                </div>
               )}
               {bene.categoria === "Smartphone" && bene.imei && (
                 <p className="flex items-center gap-2 text-sm bg-blue-50 dark:bg-blue-900/30 p-2 rounded">

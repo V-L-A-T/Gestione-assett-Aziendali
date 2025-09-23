@@ -120,7 +120,7 @@ const Index = () => {
       return;
     }
 
-    const headers = ["Num. Richiesta", "Nome", "Sede", "Area", "Note", "Data", "Categoria", "Modello", "Seriale", "Stato", "Provenienza", "Note", "Numero Telefono", "IMEI", "Fornitore", "Numero Fattura"];
+    const headers = ["Num. Richiesta", "Nome", "Sede", "Area", "Note", "Data", "Categoria", "Modello", "Seriale", "Stato", "Provenienza", "Note", "Numero Telefono", "IMEI", "Operatore", "PIN", "PUK", "ICCID", "NMU", "Fornitore", "Numero Fattura"];
     const rows: string[][] = [];
     
     dataList.forEach(item => {
@@ -140,6 +140,11 @@ const Index = () => {
           bene.note || "",
           bene.numeroTelefono || "",
           bene.imei1 || "",
+          bene.operatore || "",
+          bene.pin || "",
+          bene.puk || "",
+          bene.iccid || "",
+          bene.nmu || "",
           bene.fornitore || "",
           bene.numeroFattura || ""
         ]);
@@ -170,7 +175,7 @@ const Index = () => {
       const lines = text.split("\n");
       const headers = lines[0].split(";").map(h => h.trim());
 
-      const expectedHeaders = ["Num. Richiesta", "Nome", "Sede", "Area", "Note", "Data", "Categoria", "Modello", "Seriale", "Stato", "Provenienza", "Note", "Numero Telefono", "IMEI", "Fornitore", "Numero Fattura"];
+      const expectedHeaders = ["Num. Richiesta", "Nome", "Sede", "Area", "Note", "Data", "Categoria", "Modello", "Seriale", "Stato", "Provenienza", "Note", "Numero Telefono", "IMEI", "Operatore", "PIN", "PUK", "ICCID", "NMU", "Fornitore", "Numero Fattura"];
       if (headers.length !== expectedHeaders.length || !expectedHeaders.every((h, i) => headers[i] === h)) {
         alert("❌ Il file CSV non ha il formato corretto.");
         return;
@@ -202,6 +207,11 @@ const Index = () => {
           noteBene = "",
           numeroTelefono = "",
           imei = "",
+          operatore = "",
+          pin = "",
+          puk = "",
+          iccid = "",
+          nmu = "",
           fornitore = "",
           numeroFattura = ""
         ] = values;
@@ -235,6 +245,11 @@ const Index = () => {
           note: noteBene || undefined,
           numeroTelefono: numeroTelefono || undefined,
           imei1: imei || undefined,
+          pin: pin || undefined,
+          puk: puk || undefined,
+          iccid: iccid || undefined,
+          nmu: nmu || undefined,
+          operatore: operatore || undefined,
           fornitore: fornitore || undefined,
           numeroFattura: numeroFattura || undefined,
           provenienza: provenienza || undefined,
@@ -285,6 +300,11 @@ const Index = () => {
           bene.note || '',
           bene.numeroTelefono || '',
           bene.imei1 || '',
+          bene.operatore || '',
+          bene.pin || '',
+          bene.puk || '',
+          bene.iccid || '',
+          bene.nmu || '',
           bene.fornitore || '',
           bene.numeroFattura || ''
         ]);
@@ -293,7 +313,7 @@ const Index = () => {
     
     autoTable(doc, {
       startY: 40,
-      head: [['Num. Richiesta', 'Nome', 'Sede', 'Area', 'Note', 'Data', 'Categoria', 'Modello', 'Seriale', 'Stato', 'Provenienza', 'Note', 'Numero Telefono', 'IMEI', 'Fornitore', 'Numero Fattura']],
+      head: [['Num. Richiesta', 'Nome', 'Sede', 'Area', 'Note', 'Data', 'Categoria', 'Modello', 'Seriale', 'Stato', 'Provenienza', 'Note', 'Numero Telefono', 'IMEI', 'Operatore', 'PIN', 'PUK', 'ICCID', 'NMU', 'Fornitore', 'Numero Fattura']],
       body: tableData,
       theme: 'striped',
       styles: { fontSize: 10 },
