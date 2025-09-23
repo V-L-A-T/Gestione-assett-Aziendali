@@ -30,6 +30,8 @@ export type FormData = {
     operatore?: string;
     provenienza?: string;
     descrizione?: string;
+    fornitore?: string;
+    numeroFattura?: string;
   }>;
 };
 
@@ -63,6 +65,8 @@ export function DataForm({ onSubmit }: DataFormProps) {
     operatore?: string;
     provenienza?: string;
     descrizione?: string;
+    fornitore?: string;
+    numeroFattura?: string;
   }>>([
     {
       categoria: "Notebook",
@@ -80,6 +84,8 @@ export function DataForm({ onSubmit }: DataFormProps) {
       operatore: "",
       provenienza: "",
       descrizione: "",
+      fornitore: "",
+      numeroFattura: "",
     },
   ]);
 
@@ -111,6 +117,8 @@ export function DataForm({ onSubmit }: DataFormProps) {
         operatore: "",
         provenienza: "",
         descrizione: "",
+        fornitore: "",
+        numeroFattura: "",
       },
     ]);
   };
@@ -157,6 +165,8 @@ export function DataForm({ onSubmit }: DataFormProps) {
         operatore: "",
         provenienza: "",
         descrizione: "",
+        fornitore: "",
+        numeroFattura: "",
       },
     ]);
   };
@@ -321,7 +331,7 @@ export function DataForm({ onSubmit }: DataFormProps) {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="nuovo">Nuovo</SelectItem>
-                    <SelectItem value="vecchio">Vecchio</SelectItem>
+                    <SelectItem value="vecchio">Precedente assegnazione</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -426,6 +436,32 @@ export function DataForm({ onSubmit }: DataFormProps) {
                       value={bene.operatore}
                       onChange={(e) => updateBene(index, "operatore", e.target.value)}
                       placeholder="Inserisci operatore"
+                      className="bg-white dark:bg-gray-700"
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {bene.stato === "nuovo" && (
+              <div className="mt-4 p-4 bg-green-50 dark:bg-green-900/30 rounded-lg border border-green-100 dark:border-green-900/50">
+                <h5 className="font-medium text-green-700 dark:text-green-300 mb-3">Dati Fornitura</h5>
+                <div className="grid gap-4 sm:grid-cols-1 md:grid-cols-2">
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Fornitore</label>
+                    <Input
+                      value={bene.fornitore}
+                      onChange={(e) => updateBene(index, "fornitore", e.target.value)}
+                      placeholder="Inserisci fornitore"
+                      className="bg-white dark:bg-gray-700"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Numero Fattura</label>
+                    <Input
+                      value={bene.numeroFattura}
+                      onChange={(e) => updateBene(index, "numeroFattura", e.target.value)}
+                      placeholder="Inserisci numero fattura"
                       className="bg-white dark:bg-gray-700"
                     />
                   </div>

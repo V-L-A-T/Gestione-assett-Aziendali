@@ -33,6 +33,8 @@ interface DataCardProps {
       imei?: string;
       provenienza?: string;
       descrizione?: string;
+      fornitore?: string;
+      numeroFattura?: string;
     }>;
   };
   onDelete: (id: string) => void;
@@ -159,6 +161,25 @@ export function DataCard({ data, onDelete, onUpdate }: DataCardProps) {
         doc.setFont("helvetica", "normal");
         doc.text(noteText, margin, y);
         y += 8;
+      }
+
+      // Fornitore e numero fattura (solo per stato "nuovo")
+      if (bene.stato === "nuovo" && (bene.fornitore || bene.numeroFattura)) {
+        y += 2;
+        doc.setFont("helvetica", "bold");
+        doc.text("Dati Fornitura:", margin, y);
+        y += 8;
+        doc.setFont("helvetica", "normal");
+        
+        if (bene.fornitore) {
+          doc.text(`  Fornitore: ${bene.fornitore}`, margin, y);
+          y += 8;
+        }
+        
+        if (bene.numeroFattura) {
+          doc.text(`  Numero Fattura: ${bene.numeroFattura}`, margin, y);
+          y += 8;
+        }
       }
 
       y += 2;
@@ -293,6 +314,23 @@ export function DataCard({ data, onDelete, onUpdate }: DataCardProps) {
                   {bene.stato === "nuovo" ? "Nuovo" : "Riassegnato"}
                 </span>
               </p>
+              {bene.stato === "nuovo" && (bene.fornitore || bene.numeroFattura) && (
+                <div className="p-3 bg-green-50 dark:bg-green-900/30 rounded-lg border border-green-100 dark:border-green-900/50">
+                  <h5 className="font-medium text-green-700 dark:text-green-300 mb-2">Dati Fornitura</h5>
+                  {bene.fornitore && (
+                    <p className="flex items-center gap-2 text-sm">
+                      <span className="font-medium text-gray-700 dark:text-gray-300">Fornitore:</span>
+                      <span className="text-gray-800 dark:text-gray-200">{bene.fornitore}</span>
+                    </p>
+                  )}
+                  {bene.numeroFattura && (
+                    <p className="flex items-center gap-2 text-sm">
+                      <span className="font-medium text-gray-700 dark:text-gray-300">Numero Fattura:</span>
+                      <span className="text-gray-800 dark:text-gray-200">{bene.numeroFattura}</span>
+                    </p>
+                  )}
+                </div>
+              )}
               {bene.categoria === "SIM" && bene.numeroTelefono && (
                 <p className="flex items-center gap-2 text-sm bg-green-50 dark:bg-green-900/30 p-2 rounded">
                   <Phone className="h-4 w-4 text-green-500" />
