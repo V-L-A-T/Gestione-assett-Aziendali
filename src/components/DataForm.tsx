@@ -532,6 +532,42 @@ export function DataForm({ onSubmit }: DataFormProps) {
                     </>
                   )}
 
+                  {bene.stato === "nuovo" && (
+                    <>
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                          Fornitore
+                        </label>
+                        <Input
+                          value={bene.fornitore || ""}
+                          onChange={(e) =>
+                            handleBeneChange(index, "fornitore", e.target.value)
+                          }
+                          placeholder="Inserisci fornitore"
+                          className="bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
+                        />
+                      </div>
+
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                          Numero Fattura
+                        </label>
+                        <Input
+                          value={bene.numeroFattura || ""}
+                          onChange={(e) =>
+                            handleBeneChange(
+                              index,
+                              "numeroFattura",
+                              e.target.value
+                            )
+                          }
+                          placeholder="Inserisci numero fattura"
+                          className="bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
+                        />
+                      </div>
+                    </>
+                  )}
+
                   {bene.stato === "vecchio" && (
                     <div className="space-y-2">
                       <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
