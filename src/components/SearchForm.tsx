@@ -13,6 +13,7 @@ import { motion } from "framer-motion";
 
 interface SearchFormProps {
   onSearch: (filters: {
+    searchTerm: string;
     seriale: string;
     nome: string;
     provenienza: string;
@@ -28,10 +29,11 @@ export function SearchForm({ onSearch, onPrint }: SearchFormProps) {
   const [provenienza, setProvenienza] = useState("");
   const [data, setData] = useState<Date | undefined>(undefined);
   const [categoria, setCategoria] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSearch({ seriale, nome, provenienza, data, categoria });
+    onSearch({ searchTerm, seriale, nome, provenienza, data, categoria });
   };
 
   const handleReset = () => {
@@ -40,7 +42,9 @@ export function SearchForm({ onSearch, onPrint }: SearchFormProps) {
     setProvenienza("");
     setData(undefined);
     setCategoria("");
+    setSearchTerm("");
     onSearch({
+      searchTerm: "",
       seriale: "",
       nome: "",
       provenienza: "",
@@ -62,74 +66,87 @@ export function SearchForm({ onSearch, onPrint }: SearchFormProps) {
         <span className="text-brand-700 dark:text-brand-400 font-bold">Filtri di Ricerca</span>
       </h2>
       
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="space-y-4">
+        {/* Ricerca testuale globale */}
         <div>
-          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Seriale</label>
+          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Cerca in tutti i campi</label>
           <Input
-            placeholder="Cerca per seriale"
-            value={seriale}
-            onChange={(e) => setSeriale(e.target.value)}
+            placeholder="Cerca in tutti i campi..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
             className="mt-1 h-10 bg-white dark:bg-gray-700"
           />
         </div>
-        <div>
-          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Nome</label>
-          <Input
-            placeholder="Cerca per nome"
-            value={nome}
-            onChange={(e) => setNome(e.target.value)}
-            className="mt-1 h-10 bg-white dark:bg-gray-700"
-          />
-        </div>
-        <div>
-          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Categoria</label>
-          <select
-            className="w-full p-2 border rounded-md bg-white dark:bg-gray-700 text-sm h-10"
-            value={categoria}
-            onChange={(e) => setCategoria(e.target.value)}
-          >
-            <option value="">Tutte le categorie</option>
-            <option value="Notebook">Notebook</option>
-            <option value="Pc Fisso">Pc Fisso</option>
-            <option value="Smartphone">Smartphone</option>
-            <option value="Accessori">Accessori</option>
-            <option value="Altro">Altro</option>
-          </select>
-        </div>
-        <div>
-          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Provenienza</label>
-          <Input
-            placeholder="Cerca per provenienza"
-            value={provenienza}
-            onChange={(e) => setProvenienza(e.target.value)}
-            className="mt-1 h-10 bg-white dark:bg-gray-700"
-          />
-        </div>
-        <div>
-          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Data</label>
-          <Popover>
-            <PopoverTrigger asChild>
-              <Button
-                variant="outline"
-                className={cn(
-                  "w-full justify-start font-normal h-10",
-                  !data && "text-muted-foreground"
-                )}
-              >
-                <CalendarIcon className="mr-2 h-4 w-4" />
-                {data ? format(data, "PPP", { locale: it }) : "Seleziona data"}
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent className="w-auto p-0" align="start">
-              <Calendar
-                mode="single"
-                selected={data}
-                onSelect={setData}
-                locale={it}
-                initialFocus
-              />
-            </PopoverContent>
-          </Popover>
+        
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Seriale</label>
+            <Input
+              placeholder="Cerca per seriale"
+              value={seriale}
+              onChange={(e) => setSeriale(e.target.value)}
+              className="mt-1 h-10 bg-white dark:bg-gray-700"
+            />
+          </div>
+          <div>
+            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Nome</label>
+            <Input
+              placeholder="Cerca per nome"
+              value={nome}
+              onChange={(e) => setNome(e.target.value)}
+              className="mt-1 h-10 bg-white dark:bg-gray-700"
+            />
+          </div>
+          <div>
+            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Categoria</label>
+            <select
+              className="w-full p-2 border rounded-md bg-white dark:bg-gray-700 text-sm h-10"
+              value={categoria}
+              onChange={(e) => setCategoria(e.target.value)}
+            >
+              <option value="">Tutte le categorie</option>
+              <option value="Notebook">Notebook</option>
+              <option value="Pc Fisso">Pc Fisso</option>
+              <option value="Smartphone">Smartphone</option>
+              <option value="Accessori">Accessori</option>
+              <option value="Altro">Altro</option>
+            </select>
+          </div>
+          <div>
+            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Provenienza</label>
+            <Input
+              placeholder="Cerca per provenienza"
+              value={provenienza}
+              onChange={(e) => setProvenienza(e.target.value)}
+              className="mt-1 h-10 bg-white dark:bg-gray-700"
+            />
+          </div>
+          <div>
+            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Data</label>
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="outline"
+                  className={cn(
+                    "w-full justify-start font-normal h-10",
+                    !data && "text-muted-foreground"
+                  )}
+                >
+                  <CalendarIcon className="mr-2 h-4 w-4" />
+                  {data ? format(data, "PPP", { locale: it }) : "Seleziona data"}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0" align="start">
+                <Calendar
+                  mode="single"
+                  selected={data}
+                  onSelect={setData}
+                  locale={it}
+                  initialFocus
+                />
+              </PopoverContent>
+            </Popover>
+          </div>
         </div>
       </div>
       <div className="flex flex-wrap gap-3 justify-center">

@@ -324,11 +324,13 @@ const Index = () => {
   };
 
   const handleSearch = ({
+    searchTerm,
     seriale,
     nome,
     provenienza,
     data,
   }: {
+    searchTerm: string;
     seriale: string;
     nome: string;
     provenienza: string;
@@ -337,17 +339,33 @@ const Index = () => {
     const results = dataList.filter((item) => {
       // Cerca se c'è almeno un bene nella richiesta che corrisponde ai criteri
       const matchesBene = item.beni.some(bene => {
-        return (
+        // Crea una stringa con tutti i valori del bene per la ricerca globale
+        const beneText = `${bene.categoria} ${bene.seriale} ${bene.modello} ${bene.stato} ${bene.note || ''} ${bene.numeroTelefono || ''} ${bene.imei1 || ''} ${bene.imei2 || ''} ${bene.pin || ''} ${bene.puk || ''} ${bene.iccid || ''} ${bene.nmu || ''} ${bene.operatore || ''} ${bene.provenienza || ''} ${bene.descrizione || ''} ${bene.fornitore || ''} ${bene.numeroFattura || ''}`.toLowerCase();
+        
+        // Crea una stringa con tutti i valori della richiesta per la ricerca globale
+        const requestText = `${item.numeroRichiesta} ${item.nome} ${item.sede} ${item.area} ${item.note} ${item.data}`.toLowerCase();
+        
+        // Controlla se il termine di ricerca generico è presente
+        const matchesSearchTerm = !searchTerm || 
+          beneText.includes(searchTerm.toLowerCase()) || 
+          requestText.includes(searchTerm.toLowerCase());
+        
+        // Controlla i filtri specifici
+        const matchesSpecific = (
           (seriale === "" || bene.seriale.toLowerCase().includes(seriale.toLowerCase())) &&
           (provenienza === "" || bene.provenienza?.toLowerCase().includes(provenienza.toLowerCase()))
         );
+        
+        return matchesSearchTerm && matchesSpecific;
       });
 
-      return (
-        matchesBene &&
-        (nome === "" || item.nome.toLowerCase().includes(nome.toLowerCase())) &&
-        (data === undefined || item.data === format(data, "yyyy-MM-dd"))
-      );
+      // Controlla se il nome corrisponde (per la ricerca specifica per nome)
+      const matchesNome = nome === "" || item.nome.toLowerCase().includes(nome.toLowerCase());
+      
+      // Controlla se la data corrisponde
+      const matchesData = data === undefined || item.data === format(data, "yyyy-MM-dd");
+
+      return matchesBene && matchesNome && matchesData;
     });
     setFilteredData(results);
   };
