@@ -44,6 +44,7 @@ const CATEGORIE = [
   "Notebook",
   "Pc Fisso",
   "Smartphone",
+  "Monitor",
   "SIM",
   "Accessori",
   "Altro",
@@ -98,10 +99,15 @@ export function DataForm({ onSubmit }: DataFormProps) {
     }
 
     const beniValidi = beni.filter(bene => {
-      if (bene.categoria === "Smartphone" || bene.categoria === "SIM") {
+      if (bene.categoria === "Smartphone") {
+        return bene.seriale && bene.modello && bene.imei1 && bene.stato;
+      } else if (bene.categoria === "SIM") {
         return bene.stato;
+      } else if (bene.categoria === "Monitor") {
+        return bene.seriale && bene.modello && bene.stato;
+      } else {
+        return bene.categoria && bene.seriale && bene.modello && bene.stato;
       }
-      return bene.categoria && bene.seriale && bene.modello && bene.stato;
     });
 
     if (beniValidi.length === 0) {
@@ -373,26 +379,64 @@ export function DataForm({ onSubmit }: DataFormProps) {
                 </>
               )}
 
+              {bene.categoria === "Monitor" && (
+                <>
+                  <div>
+                    <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                      Seriale
+                    </label>
+                    <Input
+                      placeholder="Inserisci seriale"
+                      value={bene.seriale}
+                      onChange={(e) =>
+                        updateBene(bene.id, "seriale", e.target.value)
+                      }
+                      className="mt-1 h-10 bg-white dark:bg-gray-700"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                      Modello
+                    </label>
+                    <Input
+                      placeholder="Inserisci modello"
+                      value={bene.modello}
+                      onChange={(e) =>
+                        updateBene(bene.id, "modello", e.target.value)
+                      }
+                      className="mt-1 h-10 bg-white dark:bg-gray-700"
+                    />
+                  </div>
+                </>
+              )}
+
               {bene.categoria === "Smartphone" && (
                 <>
                   <div>
                     <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                      Numero di Telefono
+                      Seriale
                     </label>
-                    <div className="flex mt-1">
-                      <span className="inline-flex items-center px-3 rounded-l-md border border-r-0 border-gray-300 bg-gray-50 dark:bg-gray-700 dark:border-gray-600 text-gray-500 dark:text-gray-400 text-sm">
-                        <Phone className="h-4 w-4" />
-                      </span>
-                      <Input
-                        type="tel"
-                        placeholder="Inserisci numero di telefono"
-                        value={bene.numeroTelefono || ""}
-                        onChange={(e) =>
-                          updateBene(bene.id, "numeroTelefono", e.target.value)
-                        }
-                        className="rounded-l-none h-10 bg-white dark:bg-gray-700"
-                      />
-                    </div>
+                    <Input
+                      placeholder="Inserisci seriale"
+                      value={bene.seriale}
+                      onChange={(e) =>
+                        updateBene(bene.id, "seriale", e.target.value)
+                      }
+                      className="mt-1 h-10 bg-white dark:bg-gray-700"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                      Modello
+                    </label>
+                    <Input
+                      placeholder="Inserisci modello"
+                      value={bene.modello}
+                      onChange={(e) =>
+                        updateBene(bene.id, "modello", e.target.value)
+                      }
+                      className="mt-1 h-10 bg-white dark:bg-gray-700"
+                    />
                   </div>
                   <div>
                     <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
@@ -429,71 +473,6 @@ export function DataForm({ onSubmit }: DataFormProps) {
                         className="rounded-l-none h-10 bg-white dark:bg-gray-700"
                       />
                     </div>
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                      PIN
-                    </label>
-                    <Input
-                      placeholder="Inserisci PIN"
-                      value={bene.pin || ""}
-                      onChange={(e) =>
-                        updateBene(bene.id, "pin", e.target.value)
-                      }
-                      className="mt-1 h-10 bg-white dark:bg-gray-700"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                      PUK
-                    </label>
-                    <Input
-                      placeholder="Inserisci PUK"
-                      value={bene.puk || ""}
-                      onChange={(e) =>
-                        updateBene(bene.id, "puk", e.target.value)
-                      }
-                      className="mt-1 h-10 bg-white dark:bg-gray-700"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                      ICCID
-                    </label>
-                    <Input
-                      placeholder="Inserisci ICCID"
-                      value={bene.iccid || ""}
-                      onChange={(e) =>
-                        updateBene(bene.id, "iccid", e.target.value)
-                      }
-                      className="mt-1 h-10 bg-white dark:bg-gray-700"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                      NMU
-                    </label>
-                    <Input
-                      placeholder="Inserisci NMU"
-                      value={bene.nmu || ""}
-                      onChange={(e) =>
-                        updateBene(bene.id, "nmu", e.target.value)
-                      }
-                      className="mt-1 h-10 bg-white dark:bg-gray-700"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                      Operatore
-                    </label>
-                    <Input
-                      placeholder="Inserisci operatore"
-                      value={bene.operatore || ""}
-                      onChange={(e) =>
-                        updateBene(bene.id, "operatore", e.target.value)
-                      }
-                      className="mt-1 h-10 bg-white dark:bg-gray-700"
-                    />
                   </div>
                 </>
               )}
