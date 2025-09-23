@@ -330,23 +330,6 @@ export function DataForm({ onSubmit }: DataFormProps) {
 
                   {bene.categoria === "Smartphone" && (
                     <div className="sm:col-span-2 space-y-4">
-                      <div>
-                        <div className="flex gap-2 mt-1">
-                          <Input
-                            type="tel"
-                            value={bene.numeroTelefono || ""}
-                            onChange={(e) =>
-                              updateBenefit(
-                                index,
-                                "numeroTelefono",
-                                e.target.value
-                              )
-                            }
-                            placeholder="Numero di telefono"
-                            className="h-10 bg-white dark:bg-gray-700"
-                          />
-                        </div>
-                      </div>
                       <div className="grid gap-4 sm:grid-cols-2">
                         <div>
                           <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
