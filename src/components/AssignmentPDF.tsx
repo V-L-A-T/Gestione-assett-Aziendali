@@ -12,10 +12,8 @@ export const generateAssignmentPDF = (data: {
     imei?: string;
     descrizione?: string;
     note?: string;
-    dimensioni?: string;
-    risoluzione?: string;
-    tipoSchermo?: string;
-    frequenzaAggiornamento?: string;
+    fornitore?: string;
+    numeroFattura?: string;
   }>;
   nome: string;
   data: Date;
@@ -75,37 +73,6 @@ export const generateAssignmentPDF = (data: {
       y += 8;
     }
 
-    // Specifiche Monitor
-    if (bene.categoria === "Monitor") {
-      if (bene.dimensioni) {
-        const dimensioniText = `  Dimensioni: ${bene.dimensioni}`;
-        doc.setFont("helvetica", "normal");
-        doc.text(dimensioniText, margin, y);
-        y += 8;
-      }
-      
-      if (bene.risoluzione) {
-        const risoluzioneText = `  Risoluzione: ${bene.risoluzione}`;
-        doc.setFont("helvetica", "normal");
-        doc.text(risoluzioneText, margin, y);
-        y += 8;
-      }
-      
-      if (bene.tipoSchermo) {
-        const tipoSchermoText = `  Tipo Schermo: ${bene.tipoSchermo}`;
-        doc.setFont("helvetica", "normal");
-        doc.text(tipoSchermoText, margin, y);
-        y += 8;
-      }
-      
-      if (bene.frequenzaAggiornamento) {
-        const frequenzaText = `  Frequenza Aggiornamento: ${bene.frequenzaAggiornamento}`;
-        doc.setFont("helvetica", "normal");
-        doc.text(frequenzaText, margin, y);
-        y += 8;
-      }
-    }
-
     // IMEI
     if (bene.imei) {
       const imeiText = `  IMEI: ${bene.imei}`;
@@ -136,6 +103,22 @@ export const generateAssignmentPDF = (data: {
       doc.setFont("helvetica", "normal");
       doc.text(noteText, margin, y);
       y += 8;
+    }
+
+    // Fornitore e Numero Fattura (solo per stato "nuovo")
+    if (bene.fornitore || bene.numeroFattura) {
+      if (bene.fornitore) {
+        const fornitoreText = `  Fornitore: ${bene.fornitore}`;
+        doc.setFont("helvetica", "normal");
+        doc.text(fornitoreText, margin, y);
+        y += 8;
+      }
+      if (bene.numeroFattura) {
+        const numeroFatturaText = `  Numero Fattura: ${bene.numeroFattura}`;
+        doc.setFont("helvetica", "normal");
+        doc.text(numeroFatturaText, margin, y);
+        y += 8;
+      }
     }
 
     y += 2;

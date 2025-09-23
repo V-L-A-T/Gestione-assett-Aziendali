@@ -34,10 +34,6 @@ interface DataCardProps {
       descrizione?: string;
       fornitore?: string;
       numeroFattura?: string;
-      dimensioni?: string;
-      risoluzione?: string;
-      tipoSchermo?: string;
-      frequenzaAggiornamento?: string;
     }>;
   };
   onDelete: (id: string) => void;
@@ -103,37 +99,6 @@ export function DataCard({ data, onDelete }: DataCardProps) {
         y += 8;
       }
 
-      // Specifiche Monitor
-      if (bene.categoria === "Monitor") {
-        if (bene.dimensioni) {
-          const dimensioniText = `  Dimensioni: ${bene.dimensioni}`;
-          doc.setFont("helvetica", "normal");
-          doc.text(dimensioniText, margin, y);
-          y += 8;
-        }
-        
-        if (bene.risoluzione) {
-          const risoluzioneText = `  Risoluzione: ${bene.risoluzione}`;
-          doc.setFont("helvetica", "normal");
-          doc.text(risoluzioneText, margin, y);
-          y += 8;
-        }
-        
-        if (bene.tipoSchermo) {
-          const tipoSchermoText = `  Tipo Schermo: ${bene.tipoSchermo}`;
-          doc.setFont("helvetica", "normal");
-          doc.text(tipoSchermoText, margin, y);
-          y += 8;
-        }
-        
-        if (bene.frequenzaAggiornamento) {
-          const frequenzaText = `  Frequenza Aggiornamento: ${bene.frequenzaAggiornamento}`;
-          doc.setFont("helvetica", "normal");
-          doc.text(frequenzaText, margin, y);
-          y += 8;
-        }
-      }
-
       // IMEI
       if (bene.imei) {
         const imeiText = `  IMEI: ${bene.imei}`;
@@ -164,6 +129,22 @@ export function DataCard({ data, onDelete }: DataCardProps) {
         doc.setFont("helvetica", "normal");
         doc.text(provenienzaText, margin, y);
         y += 8;
+      }
+
+      // Fornitore e Numero Fattura (solo per stato "nuovo")
+      if (bene.stato === "nuovo" && (bene.fornitore || bene.numeroFattura)) {
+        const fornitoreText = `  Fornitore: ${bene.fornitore}`;
+        const numeroFatturaText = `  Numero Fattura: ${bene.numeroFattura}`;
+        
+        doc.setFont("helvetica", "normal");
+        if (bene.fornitore) {
+          doc.text(fornitoreText, margin, y);
+          y += 8;
+        }
+        if (bene.numeroFattura) {
+          doc.text(numeroFatturaText, margin, y);
+          y += 8;
+        }
       }
 
       y += 2;
@@ -256,29 +237,17 @@ export function DataCard({ data, onDelete }: DataCardProps) {
               </p>
               {bene.categoria === "Monitor" && (
                 <div className="p-3 bg-blue-50 dark:bg-blue-900/30 rounded-lg border border-blue-100 dark:border-blue-900/50">
-                  <h5 className="font-medium text-blue-700 dark:text-blue-300 mb-2">Specifiche Monitor</h5>
-                  {bene.dimensioni && (
+                  <h5 className="font-medium text-blue-700 dark:text-blue-300 mb-2">Dati Fornitura</h5>
+                  {bene.fornitore && (
                     <p className="flex items-center gap-2 text-sm">
-                      <span className="font-medium text-gray-700 dark:text-gray-300">Dimensioni:</span>
-                      <span className="text-gray-800 dark:text-gray-200">{bene.dimensioni}</span>
+                      <span className="font-medium text-gray-700 dark:text-gray-300">Fornitore:</span>
+                      <span className="text-gray-800 dark:text-gray-200">{bene.fornitore}</span>
                     </p>
                   )}
-                  {bene.risoluzione && (
+                  {bene.numeroFattura && (
                     <p className="flex items-center gap-2 text-sm">
-                      <span className="font-medium text-gray-700 dark:text-gray-300">Risoluzione:</span>
-                      <span className="text-gray-800 dark:text-gray-200">{bene.risoluzione}</span>
-                    </p>
-                  )}
-                  {bene.tipoSchermo && (
-                    <p className="flex items-center gap-2 text-sm">
-                      <span className="font-medium text-gray-700 dark:text-gray-300">Tipo Schermo:</span>
-                      <span className="text-gray-800 dark:text-gray-200">{bene.tipoSchermo}</span>
-                    </p>
-                  )}
-                  {bene.frequenzaAggiornamento && (
-                    <p className="flex items-center gap-2 text-sm">
-                      <span className="font-medium text-gray-700 dark:text-gray-300">Frequenza Aggiornamento:</span>
-                      <span className="text-gray-800 dark:text-gray-200">{bene.frequenzaAggiornamento}</span>
+                      <span className="font-medium text-gray-700 dark:text-gray-300">Numero Fattura:</span>
+                      <span className="text-gray-800 dark:text-gray-200">{bene.numeroFattura}</span>
                     </p>
                   )}
                 </div>
