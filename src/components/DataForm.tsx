@@ -56,23 +56,14 @@ const CATEGORIE = [
   "Altro"
 ];
 
-const SEDI = [
-  "Sede di Ragusa",
-  "Sede di Modica",
-  "Sede di Pozzallo",
-  "Sede di Santa Croce",
-  "Sede di Comiso"
-];
-
 const AREE = [
   "Amministrazione",
-  "Produzione",
-  "Manutenzione",
+  "Direzione",
+  "Tecnica",
   "Logistica",
-  "Commerciale",
-  "Acquisti",
-  "Magazzino",
-  "Informatica"
+  "Laboratorio",
+  "Sviluppo",
+  "Altro"
 ];
 
 export function DataForm({ onSubmit }: DataFormProps) {
@@ -80,7 +71,9 @@ export function DataForm({ onSubmit }: DataFormProps) {
   const [nome, setNome] = useState("");
   const [cognome, setCognome] = useState("");
   const [sede, setSede] = useState("");
+  const [sedeAltro, setSedeAltro] = useState("");
   const [area, setArea] = useState("");
+  const [areaAltro, setAreaAltro] = useState("");
   const [note, setNote] = useState("");
   const [data, setData] = useState<Date>(new Date());
   const [beni, setBene] = useState<Array<{
@@ -134,12 +127,18 @@ export function DataForm({ onSubmit }: DataFormProps) {
     // Combine nome and cognome
     const nomeCompleto = `${nome} ${cognome}`;
     
+    // Use sedeAltro if "Altro" is selected and sedeAltro has a value
+    const sedeValue = sede === "Altro" && sedeAltro ? sedeAltro : sede;
+    
+    // Use areaAltro if "Altro" is selected and areaAltro has a value
+    const areaValue = area === "Altro" && areaAltro ? areaAltro : area;
+    
     onSubmit({
       numeroRichiesta: numeroRichiestaCompleto,
       nome: nomeCompleto,
       cognome,
-      sede,
-      area,
+      sede: sedeValue,
+      area: areaValue,
       note,
       data,
       beni
@@ -149,7 +148,9 @@ export function DataForm({ onSubmit }: DataFormProps) {
     setNome("");
     setCognome("");
     setSede("");
+    setSedeAltro("");
     setArea("");
+    setAreaAltro("");
     setNote("");
     setBene([{
       categoria: "",
@@ -226,25 +227,56 @@ export function DataForm({ onSubmit }: DataFormProps) {
       </h2>
       
       <div className="grid gap-4 sm:grid-cols-1 md:grid-cols-2">
-        <div>
-          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-            Prot
-          </label>
-          <div className="flex mt-1">
-            <Input
-              placeholder="Inserisci numero"
-              value={numeroRichiesta}
-              onChange={(e) => setNumeroRichiesta(e.target.value)}
-              className="h-10 bg-white dark:bg-gray-700 rounded-r-none"
-            />
-            <div className="flex items-center px-3 bg-gray-100 dark:bg-gray-600 text-sm font-medium text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-500 rounded-r-md">
-              {format(data, "yy")}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+              Prot
+            </label>
+            <div className="flex mt-1">
+              <Input
+                placeholder="Inserisci numero"
+                value={numeroRichiesta}
+                onChange={(e) => setNumeroRichiesta(e.target.value)}
+                className="h-10 bg-white dark:bg-gray-700 rounded-r-none"
+              />
+              <div className="flex items-center px-3 bg-gray-100 dark:bg-gray-600 text-sm font-medium text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-500 rounded-r-md">
+                {format(data, "yy")}
+              </div>
             </div>
+            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+              Il formato sarà XXXX/{format(data, "yy")} (l'anno viene preso dalla data selezionata)
+            </p>
           </div>
-          <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-            Il formato sarà XXXX/{format(data, "yy")} (l'anno viene preso dalla data selezionata)
-          </p>
+          <div>
+            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+              Data
+            </label>
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="outline"
+                  className={cn(
+                    "w-full justify-start font-normal h-10",
+                    !data && "text-muted-foreground"
+                  )}
+                >
+                  <CalendarIcon className="mr-2 h-4 w-4" />
+                  {data ? format(data, "PPP", { locale: it }) : "Seleziona data"}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0" align="start">
+                <Calendar
+                  mode="single"
+                  selected={data}
+                  onSelect={(selectedDate) => selectedDate && setData(selectedDate)}
+                  locale={it}
+                  initialFocus
+                />
+              </PopoverContent>
+            </Popover>
+          </div>
         </div>
+        
         <div>
           <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
             Nome
@@ -256,6 +288,7 @@ export function DataForm({ onSubmit }: DataFormProps) {
             className="mt-1 h-10 bg-white dark:bg-gray-700"
           />
         </div>
+        
         <div>
           <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
             Cognome
@@ -267,40 +300,66 @@ export function DataForm({ onSubmit }: DataFormProps) {
             className="mt-1 h-10 bg-white dark:bg-gray-700"
           />
         </div>
-        <div>
-          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-            Sede
-          </label>
-          <select
-            className="w-full p-2 border rounded-md bg-white dark:bg-gray-700 text-sm h-10 mt-1"
-            value={sede}
-            onChange={(e) => setSede(e.target.value)}
-          >
-            <option value="">Seleziona sede</option>
-            {SEDI.map((sede) => (
-              <option key={sede} value={sede}>
-                {sede}
-              </option>
-            ))}
-          </select>
+        
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+              Area
+            </label>
+            <select
+              className="w-full p-2 border rounded-md bg-white dark:bg-gray-700 text-sm h-10 mt-1"
+              value={area}
+              onChange={(e) => setArea(e.target.value)}
+            >
+              <option value="">Seleziona area</option>
+              {AREE.map((area) => (
+                <option key={area} value={area}>
+                  {area}
+                </option>
+              ))}
+            </select>
+            {area === "Altro" && (
+              <div className="mt-2">
+                <Input
+                  placeholder="Inserisci area"
+                  value={areaAltro}
+                  onChange={(e) => setAreaAltro(e.target.value)}
+                  className="h-10 bg-white dark:bg-gray-700"
+                />
+              </div>
+            )}
+          </div>
+          
+          <div>
+            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+              Sede
+            </label>
+            <select
+              className="w-full p-2 border rounded-md bg-white dark:bg-gray-700 text-sm h-10 mt-1"
+              value={sede}
+              onChange={(e) => setSede(e.target.value)}
+            >
+              <option value="">Seleziona sede</option>
+              <option value="Ragusa">Ragusa</option>
+              <option value="Catania">Catania</option>
+              <option value="Palermo">Palermo</option>
+              <option value="Bari">Bari</option>
+              <option value="Roma">Roma</option>
+              <option value="Altro">Altro</option>
+            </select>
+            {sede === "Altro" && (
+              <div className="mt-2">
+                <Input
+                  placeholder="Inserisci sede"
+                  value={sedeAltro}
+                  onChange={(e) => setSedeAltro(e.target.value)}
+                  className="h-10 bg-white dark:bg-gray-700"
+                />
+              </div>
+            )}
+          </div>
         </div>
-        <div>
-          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-            Area
-          </label>
-          <select
-            className="w-full p-2 border rounded-md bg-white dark:bg-gray-700 text-sm h-10 mt-1"
-            value={area}
-            onChange={(e) => setArea(e.target.value)}
-          >
-            <option value="">Seleziona area</option>
-            {AREE.map((area) => (
-              <option key={area} value={area}>
-                {area}
-              </option>
-            ))}
-          </select>
-        </div>
+        
         <div className="sm:col-span-1 md:col-span-2">
           <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
             Note
@@ -312,34 +371,6 @@ export function DataForm({ onSubmit }: DataFormProps) {
             className="mt-1 bg-white dark:bg-gray-700"
             rows={2}
           />
-        </div>
-        <div>
-          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-            Data
-          </label>
-          <Popover>
-            <PopoverTrigger asChild>
-              <Button
-                variant="outline"
-                className={cn(
-                  "w-full justify-start font-normal h-10",
-                  !data && "text-muted-foreground"
-                )}
-              >
-                <CalendarIcon className="mr-2 h-4 w-4" />
-                {data ? format(data, "PPP", { locale: it }) : "Seleziona data"}
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent className="w-auto p-0" align="start">
-              <Calendar
-                mode="single"
-                selected={data}
-                onSelect={(selectedDate) => selectedDate && setData(selectedDate)}
-                locale={it}
-                initialFocus
-              />
-            </PopoverContent>
-          </Popover>
         </div>
       </div>
 
