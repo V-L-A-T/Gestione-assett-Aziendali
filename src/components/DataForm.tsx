@@ -179,83 +179,83 @@ export function DataForm({ onSubmit }: { onSubmit: (data: FormData) => void }) {
         📝 Inserisci Nuova Assegnazione
       </h2>
       
-      <div className="grid gap-6 md:grid-cols-2">
-        {/* Campi spostati in alto */}
-        <div className="space-y-4">
-          <div className="grid gap-4 sm:grid-cols-3">
-            <div className="space-y-2">
-              <Label htmlFor="numeroSequenziale" className="text-red-600 dark:text-red-400 font-medium">
-                Seq. *
-              </Label>
-              <Input
-                id="numeroSequenziale"
-                type="number"
-                placeholder="001"
-                value={numeroSequenziale}
-                onChange={(e) => setNumeroSequenziale(e.target.value)}
-                required
-                className="h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
-              />
-            </div>
-            
-            <div className="space-y-2">
-              <Label htmlFor="numeroRichiesta" className="text-red-600 dark:text-red-400 font-medium">
-                N° Richiesta *
-              </Label>
-              <Input
-                id="numeroRichiesta"
-                placeholder="Inserisci numero richiesta"
-                value={numeroRichiesta}
-                onChange={(e) => setNumeroRichiesta(e.target.value)}
-                required
-                className="h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
-              />
-            </div>
-            
-            <div className="space-y-2">
-              <Label htmlFor="data">Data</Label>
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button
-                    variant="outline"
-                    className={cn(
-                      "w-full justify-start font-normal h-10",
-                      !data && "text-muted-foreground"
-                    )}
-                  >
-                    <CalendarIcon className="mr-2 h-4 w-4" />
-                    {data ? format(data, "PPP", { locale: it }) : "Seleziona"}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="start">
-                  <Calendar
-                    mode="single"
-                    selected={data}
-                    onSelect={setData}
-                    locale={it}
-                    initialFocus
-                  />
-                </PopoverContent>
-              </Popover>
-            </div>
-          </div>
-          
+      <div className="space-y-6">
+        {/* Prima riga: Seq., N° Richiesta, Data */}
+        <div className="grid gap-4 sm:grid-cols-3">
           <div className="space-y-2">
-            <Label htmlFor="nome" className="text-red-600 dark:text-red-400 font-medium">
-              Nome e Cognome *
+            <Label htmlFor="numeroSequenziale" className="text-red-600 dark:text-red-400 font-medium">
+              Seq. *
             </Label>
             <Input
-              id="nome"
-              placeholder="Inserisci nome e cognome"
-              value={nome}
-              onChange={(e) => setNome(e.target.value)}
+              id="numeroSequenziale"
+              type="number"
+              placeholder="001"
+              value={numeroSequenziale}
+              onChange={(e) => setNumeroSequenziale(e.target.value)}
               required
               className="h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
             />
           </div>
+          
+          <div className="space-y-2">
+            <Label htmlFor="numeroRichiesta" className="text-red-600 dark:text-red-400 font-medium">
+              N° Richiesta *
+            </Label>
+            <Input
+              id="numeroRichiesta"
+              placeholder="Inserisci numero richiesta"
+              value={numeroRichiesta}
+              onChange={(e) => setNumeroRichiesta(e.target.value)}
+              required
+              className="h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
+            />
+          </div>
+          
+          <div className="space-y-2">
+            <Label htmlFor="data">Data</Label>
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="outline"
+                  className={cn(
+                    "w-full justify-start font-normal h-10",
+                    !data && "text-muted-foreground"
+                  )}
+                >
+                  <CalendarIcon className="mr-2 h-4 w-4" />
+                  {data ? format(data, "PPP", { locale: it }) : "Seleziona"}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0" align="start">
+                <Calendar
+                  mode="single"
+                  selected={data}
+                  onSelect={setData}
+                  locale={it}
+                  initialFocus
+                />
+              </PopoverContent>
+            </Popover>
+          </div>
         </div>
-        
-        <div className="space-y-4">
+
+        {/* Seconda riga: Nome e Cognome */}
+        <div className="space-y-2">
+          <Label htmlFor="nome" className="text-red-600 dark:text-red-400 font-medium">
+            Nome e Cognome *
+          </Label>
+          <Input
+            id="nome"
+            placeholder="Inserisci nome e cognome"
+            value={nome}
+            onChange={(e) => setNome(e.target.value)}
+            required
+            className="h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 w-full"
+          />
+        </div>
+
+        {/* Terza riga: Sede e Area */}
+        <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="sede">Sede</Label>
             <Input
@@ -277,17 +277,18 @@ export function DataForm({ onSubmit }: { onSubmit: (data: FormData) => void }) {
               className="h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
             />
           </div>
-          
-          <div className="space-y-2">
-            <Label htmlFor="note">Note</Label>
-            <Textarea
-              id="note"
-              placeholder="Inserisci note aggiuntive"
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              className="min-h-[120px] bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
-            />
-          </div>
+        </div>
+
+        {/* Ultima riga: Note */}
+        <div className="space-y-2">
+          <Label htmlFor="note">Note</Label>
+          <Textarea
+            id="note"
+            placeholder="Inserisci note aggiuntive"
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            className="min-h-[80px] bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 w-full"
+          />
         </div>
       </div>
 
