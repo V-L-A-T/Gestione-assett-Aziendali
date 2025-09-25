@@ -23,9 +23,43 @@ const categories = [
   "Altro",
 ];
 
+// Opzioni per Sede
+const sedi = [
+  "Ragusa",
+  "Modica",
+  "Vittoria",
+  "Santa Croce",
+  "Comiso",
+  "Pozzallo",
+  "Ispica",
+  "Chiaramonte Gulfi",
+  "Giarratana",
+  "Santa Croce Camerina"
+];
+
+// Opzioni per Area
+const aree = [
+  "Amministrazione",
+  "Commerciale",
+  "Tecnico",
+  "Produzione",
+  "Magazzino",
+  "Logistica",
+  "HR",
+  "IT",
+  "Finanza",
+  "Marketing",
+  "Acquisti",
+  "Qualità",
+  "Manutenzione",
+  "Formazione",
+  "Sicurezza"
+];
+
 const formSchema = z.object({
   numeroRichiesta: z.string().min(1, "Il numero di richiesta è obbligatorio"),
   nome: z.string().min(1, "Il nome è obbligatorio"),
+  cognome: z.string().min(1, "Il cognome è obbligatorio"),
   sede: z.string().min(1, "La sede è obbligatoria"),
   area: z.string().min(1, "L'area è obbligatoria"),
   note: z.string().optional(),
@@ -142,6 +176,7 @@ export function DataForm({ onSubmit }: DataFormProps) {
     reset({
       numeroRichiesta: "",
       nome: "",
+      cognome: "",
       sede: "",
       area: "",
       note: "",
@@ -210,13 +245,36 @@ export function DataForm({ onSubmit }: DataFormProps) {
             </div>
             <div>
               <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                Sede *
+                Cognome *
               </label>
               <Input
-                {...register("sede")}
-                placeholder="Inserisci sede"
+                {...register("cognome")}
+                placeholder="Inserisci cognome"
                 className="mt-1 h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
               />
+              {errors.cognome && (
+                <p className="mt-1 text-sm text-red-600">{errors.cognome.message}</p>
+              )}
+            </div>
+            <div>
+              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                Sede *
+              </label>
+              <Select
+                value={watch("sede")}
+                onValueChange={(value) => setValue("sede", value)}
+              >
+                <SelectTrigger className="h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600">
+                  <SelectValue placeholder="Seleziona sede" />
+                </SelectTrigger>
+                <SelectContent>
+                  {sedi.map((sede) => (
+                    <SelectItem key={sede} value={sede}>
+                      {sede}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
               {errors.sede && (
                 <p className="mt-1 text-sm text-red-600">{errors.sede.message}</p>
               )}
@@ -225,11 +283,21 @@ export function DataForm({ onSubmit }: DataFormProps) {
               <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
                 Area *
               </label>
-              <Input
-                {...register("area")}
-                placeholder="Inserisci area"
-                className="mt-1 h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
-              />
+              <Select
+                value={watch("area")}
+                onValueChange={(value) => setValue("area", value)}
+              >
+                <SelectTrigger className="h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600">
+                  <SelectValue placeholder="Seleziona area" />
+                </SelectTrigger>
+                <SelectContent>
+                  {aree.map((area) => (
+                    <SelectItem key={area} value={area}>
+                      {area}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
               {errors.area && (
                 <p className="mt-1 text-sm text-red-600">{errors.area.message}</p>
               )}
