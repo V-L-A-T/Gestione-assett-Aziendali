@@ -16,9 +16,11 @@ interface SearchFormProps {
     searchTerm: string;
     seriale: string;
     nome: string;
+    cognome: string;
     provenienza: string;
     data: Date | undefined;
     categoria: string;
+    numeroTelefono: string;
   }) => void;
   onPrint: () => void;
 }
@@ -26,30 +28,36 @@ interface SearchFormProps {
 export function SearchForm({ onSearch, onPrint }: SearchFormProps) {
   const [seriale, setSeriale] = useState("");
   const [nome, setNome] = useState("");
+  const [cognome, setCognome] = useState("");
   const [provenienza, setProvenienza] = useState("");
   const [data, setData] = useState<Date | undefined>(undefined);
   const [categoria, setCategoria] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
+  const [numeroTelefono, setNumeroTelefono] = useState("");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSearch({ searchTerm, seriale, nome, provenienza, data, categoria });
+    onSearch({ searchTerm, seriale, nome, cognome, provenienza, data, categoria, numeroTelefono });
   };
 
   const handleReset = () => {
     setSeriale("");
     setNome("");
+    setCognome("");
     setProvenienza("");
     setData(undefined);
     setCategoria("");
     setSearchTerm("");
+    setNumeroTelefono("");
     onSearch({
       searchTerm: "",
       seriale: "",
       nome: "",
+      cognome: "",
       provenienza: "",
       data: undefined,
       categoria: "",
+      numeroTelefono: "",
     });
   };
 
@@ -94,6 +102,24 @@ export function SearchForm({ onSearch, onPrint }: SearchFormProps) {
               placeholder="Cerca per nome"
               value={nome}
               onChange={(e) => setNome(e.target.value)}
+              className="mt-1 h-10 bg-white dark:bg-gray-700"
+            />
+          </div>
+          <div>
+            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Cognome</label>
+            <Input
+              placeholder="Cerca per cognome"
+              value={cognome}
+              onChange={(e) => setCognome(e.target.value)}
+              className="mt-1 h-10 bg-white dark:bg-gray-700"
+            />
+          </div>
+          <div>
+            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Numero di Telefono</label>
+            <Input
+              placeholder="Cerca per numero di telefono"
+              value={numeroTelefono}
+              onChange={(e) => setNumeroTelefono(e.target.value)}
               className="mt-1 h-10 bg-white dark:bg-gray-700"
             />
           </div>
