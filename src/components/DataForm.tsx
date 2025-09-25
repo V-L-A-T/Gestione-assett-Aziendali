@@ -174,13 +174,6 @@ export function DataForm({ onSubmit }: DataFormProps) {
     });
   };
 
-  // Estrae il numero principale dal formato completo
-  const extractNumero = (fullNumero: string) => {
-    if (!fullNumero) return "";
-    const parts = fullNumero.split('/');
-    return parts[0] || "";
-  };
-
   return (
     <Card className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-md border border-gray-200 dark:border-gray-700 shadow-lg">
       <CardHeader>
@@ -196,26 +189,25 @@ export function DataForm({ onSubmit }: DataFormProps) {
               <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
                 Numero Richiesta *
               </label>
-              <div className="flex items-center space-x-2">
+              <div className="relative">
                 <Input
                   {...register("numeroRichiesta", {
                     onChange: (e) => {
-                      const value = e.target.value.replace(/[^0-9]/g, '').slice(0, 4);
+                      const value = e.target.value.replace(/[^0-9]/g, '');
                       const year = data ? format(data, "yy") : format(new Date(), "yy");
-                      const fullValue = value ? `${value}/${year}` : "";
+                      const paddedValue = value.padStart(4, '0').slice(0, 4);
+                      const fullValue = `${paddedValue}/${year}`;
                       setValue("numeroRichiesta", fullValue, { shouldValidate: true });
                     }
                   })}
-                  placeholder="1234"
-                  className="mt-1 h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 w-24 text-center"
+                  placeholder="1234/25"
+                  className="mt-1 h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 pl-3 pr-12 text-center"
                   type="text"
                   inputMode="numeric"
                   pattern="[0-9]*"
-                  value={watch("numeroRichiesta") ? extractNumero(watch("numeroRichiesta")) : ""}
                 />
-                <span className="text-xl font-bold text-gray-400">/</span>
-                <div className="flex items-center justify-center h-10 w-12 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 rounded-md">
-                  <span className="text-sm font-medium">
+                <div className="absolute inset-y-0 right-0 flex items-center pointer-events-none">
+                  <span className="text-gray-400 pr-2.5 text-sm">
                     {data ? format(data, "yy") : format(new Date(), "yy")}
                   </span>
                 </div>
