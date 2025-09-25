@@ -48,6 +48,7 @@ export function DataForm({ onSubmit }: { onSubmit: (data: FormData) => void }) {
   const [sede, setSede] = useState("");
   const [sedeAltro, setSedeAltro] = useState("");
   const [area, setArea] = useState("");
+  const [areaAltro, setAreaAltro] = useState("");
   const [note, setNote] = useState("");
   const [data, setData] = useState<Date>(new Date());
   const [beni, setBene] = useState<Array<{
@@ -134,12 +135,13 @@ export function DataForm({ onSubmit }: { onSubmit: (data: FormData) => void }) {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const sedeValue = sede === "Altro" ? sedeAltro : sede;
+    const areaValue = area === "Altro" ? areaAltro : area;
     onSubmit({
       numeroSequenziale,
       numeroRichiesta,
       nome,
       sede: sedeValue,
-      area,
+      area: areaValue,
       note,
       data,
       beni,
@@ -151,6 +153,7 @@ export function DataForm({ onSubmit }: { onSubmit: (data: FormData) => void }) {
     setSede("");
     setSedeAltro("");
     setArea("");
+    setAreaAltro("");
     setNote("");
     setData(new Date());
     setBene([
@@ -291,13 +294,35 @@ export function DataForm({ onSubmit }: { onSubmit: (data: FormData) => void }) {
           
           <div className="space-y-2">
             <Label htmlFor="area">Area</Label>
-            <Input
+            <select
               id="area"
-              placeholder="Inserisci area"
+              className="w-full p-2 border rounded-md bg-white dark:bg-gray-700 text-sm h-10"
               value={area}
               onChange={(e) => setArea(e.target.value)}
-              className="h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
-            />
+            >
+              <option value="">Seleziona area</option>
+              <option value="Amministrazione">Amministrazione</option>
+              <option value="Commerciale">Commerciale</option>
+              <option value="Tecnica">Tecnica</option>
+              <option value="Delivery">Delivery</option>
+              <option value="Logistica">Logistica</option>
+              <option value="Dev">Dev</option>
+              <option value="Direzione">Direzione</option>
+              <option value="Laboratorio">Laboratorio</option>
+              <option value="Altro">Altro</option>
+            </select>
+            {area === "Altro" && (
+              <div className="mt-2 space-y-2">
+                <Label htmlFor="areaAltro">Specificare area</Label>
+                <Input
+                  id="areaAltro"
+                  placeholder="Inserisci area"
+                  value={areaAltro}
+                  onChange={(e) => setAreaAltro(e.target.value)}
+                  className="h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
+                />
+              </div>
+            )}
           </div>
         </div>
 
