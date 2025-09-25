@@ -152,7 +152,7 @@ export function SearchForm({ onSearch, onPrint }: SearchFormProps) {
       <div className="flex flex-wrap gap-3 justify-center">
         <Button
           type="submit"
-          className="bg-gradient-to-r from-brand-600 to-brand-700 hover:from-brand-700 hover:to-brand-800 text-white font-semibold py-2 px-6 rounded-lg shadow"
+          className="bg-red-600 hover:bg-red-700 text-white font-semibold py-2 px-6 rounded-lg shadow"
         >
           <Search className="h-4 w-4 mr-2" />
           Cerca 🕵️‍♂️
