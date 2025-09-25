@@ -46,6 +46,7 @@ export function DataForm({ onSubmit }: { onSubmit: (data: FormData) => void }) {
   const [numeroRichiesta, setNumeroRichiesta] = useState("");
   const [nome, setNome] = useState("");
   const [sede, setSede] = useState("");
+  const [sedeAltro, setSedeAltro] = useState("");
   const [area, setArea] = useState("");
   const [note, setNote] = useState("");
   const [data, setData] = useState<Date>(new Date());
@@ -132,11 +133,12 @@ export function DataForm({ onSubmit }: { onSubmit: (data: FormData) => void }) {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    const sedeValue = sede === "Altro" ? sedeAltro : sede;
     onSubmit({
       numeroSequenziale,
       numeroRichiesta,
       nome,
-      sede,
+      sede: sedeValue,
       area,
       note,
       data,
@@ -147,6 +149,7 @@ export function DataForm({ onSubmit }: { onSubmit: (data: FormData) => void }) {
     setNumeroRichiesta("");
     setNome("");
     setSede("");
+    setSedeAltro("");
     setArea("");
     setNote("");
     setData(new Date());
@@ -258,13 +261,32 @@ export function DataForm({ onSubmit }: { onSubmit: (data: FormData) => void }) {
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="sede">Sede</Label>
-            <Input
+            <select
               id="sede"
-              placeholder="Inserisci sede"
+              className="w-full p-2 border rounded-md bg-white dark:bg-gray-700 text-sm h-10"
               value={sede}
               onChange={(e) => setSede(e.target.value)}
-              className="h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
-            />
+            >
+              <option value="">Seleziona sede</option>
+              <option value="Ragusa">Ragusa</option>
+              <option value="Catania">Catania</option>
+              <option value="Bari">Bari</option>
+              <option value="Palermo">Palermo</option>
+              <option value="Roma">Roma</option>
+              <option value="Altro">Altro</option>
+            </select>
+            {sede === "Altro" && (
+              <div className="mt-2 space-y-2">
+                <Label htmlFor="sedeAltro">Specificare sede</Label>
+                <Input
+                  id="sedeAltro"
+                  placeholder="Inserisci sede"
+                  value={sedeAltro}
+                  onChange={(e) => setSedeAltro(e.target.value)}
+                  className="h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
+                />
+              </div>
+            )}
           </div>
           
           <div className="space-y-2">
