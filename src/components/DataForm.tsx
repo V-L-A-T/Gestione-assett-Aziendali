@@ -24,6 +24,7 @@ const categories = [
 ];
 
 const formSchema = z.object({
+  numeroSequenziale: z.string().min(1, "Il numero sequenziale è obbligatorio"),
   numeroRichiesta: z.string().min(1, "Il numero di richiesta è obbligatorio"),
   nome: z.string().min(1, "Il nome è obbligatorio"),
   cognome: z.string().min(1, "Il cognome è obbligatorio"),
@@ -142,6 +143,7 @@ export function DataForm({ onSubmit }: DataFormProps) {
   const onSubmitForm = (data: FormData) => {
     onSubmit(data);
     reset({
+      numeroSequenziale: "",
       numeroRichiesta: "",
       nome: "",
       cognome: "",
@@ -184,6 +186,19 @@ export function DataForm({ onSubmit }: DataFormProps) {
         <form onSubmit={handleSubmit(onSubmitForm)} className="space-y-6">
           {/* Campi principali */}
           <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                Numero Sequenziale *
+              </label>
+              <Input
+                {...register("numeroSequenziale")}
+                placeholder="Inserisci numero sequenziale"
+                className="mt-1 h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
+              />
+              {errors.numeroSequenziale && (
+                <p className="mt-1 text-sm text-red-600">{errors.numeroSequenziale.message}</p>
+              )}
+            </div>
             <div>
               <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
                 Numero Richiesta *
