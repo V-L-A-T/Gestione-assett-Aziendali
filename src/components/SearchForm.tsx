@@ -133,7 +133,9 @@ export function SearchForm({ onSearch, onPrint }: SearchFormProps) {
               <option value="">Tutte le categorie</option>
               <option value="Notebook">Notebook</option>
               <option value="Pc Fisso">Pc Fisso</option>
+              <option value="Monitor">Monitor</option>
               <option value="Smartphone">Smartphone</option>
+              <option value="SIM">SIM</option>
               <option value="Accessori">Accessori</option>
               <option value="Altro">Altro</option>
             </select>
