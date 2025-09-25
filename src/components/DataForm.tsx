@@ -24,6 +24,7 @@ const categories = [
 ];
 
 const formSchema = z.object({
+  numeroRichiesta: z.string().min(1, "Il numero di richiesta è obbligatorio"),
   nome: z.string().min(1, "Il nome è obbligatorio"),
   cognome: z.string().min(1, "Il cognome è obbligatorio"),
   sede: z.string().min(1, "La sede è obbligatoria"),
@@ -55,9 +56,7 @@ const formSchema = z.object({
   ),
 });
 
-export type FormData = z.infer<typeof formSchema> & {
-  numeroRichiesta: string;
-};
+export type FormData = z.infer<typeof formSchema>;
 
 interface DataFormProps {
   onSubmit: (data: FormData) => void;
@@ -102,11 +101,7 @@ export function DataForm({ onSubmit }: DataFormProps) {
   const beni = watch("beni") || [];
   const sede = watch("sede");
   const area = watch("area");
-
-  // Genera un numero progressivo basato sul timestamp
-  const generateNumeroRichiesta = () => {
-    return `REQ${Date.now()}`;
-  };
+  const data = watch("data");
 
   const addBene = () => {
     const newBene: FormData["beni"][0] = {
@@ -146,14 +141,9 @@ export function DataForm({ onSubmit }: DataFormProps) {
   };
 
   const onSubmitForm = (data: FormData) => {
-    // Aggiungi il numero di richiesta generato automaticamente
-    const dataWithNumeroRichiesta = {
-      ...data,
-      numeroRichiesta: generateNumeroRichiesta(),
-    };
-    
-    onSubmit(dataWithNumeroRichiesta);
+    onSubmit(data);
     reset({
+      numeroRichiesta: "",
       nome: "",
       cognome: "",
       sede: "",
@@ -184,6 +174,13 @@ export function DataForm({ onSubmit }: DataFormProps) {
     });
   };
 
+  // Formatta il numero di richiesta con le ultime 2 cifre dell'anno
+  const formatNumeroRichiesta = (numero: string) => {
+    if (!numero) return "";
+    const year = data ? format(data, "yy") : format(new Date(), "yy");
+    return `${numero}/${year}`;
+  };
+
   return (
     <Card className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-md border border-gray-200 dark:border-gray-700 shadow-lg">
       <CardHeader>
@@ -197,13 +194,30 @@ export function DataForm({ onSubmit }: DataFormProps) {
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                Numero Richiesta
+                Numero Richiesta *
               </label>
-              <Input
-                value={generateNumeroRichiesta()}
-                readOnly
-                className="mt-1 h-10 bg-gray-100 dark:bg-gray-700 border-gray-300 dark:border-gray-600 font-mono text-sm"
-              />
+              <div className="flex">
+                <Input
+                  {...register("numeroRichiesta")}
+                  placeholder="Inserisci numero"
+                  className="mt-1 h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 rounded-r-none"
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  onInput={(e) => {
+                    const value = e.currentTarget.value.replace(/[^0-9]/g, '');
+                    e.currentTarget.value = value;
+                  }}
+                />
+                <div className="flex items-center px-3 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 border-y border-r border-gray-300 dark:border-gray-600 rounded-r-md h-10">
+                  <span className="text-sm font-medium">
+                    {data ? format(data, "yy") : format(new Date(), "yy")}
+                  </span>
+                </div>
+              </div>
+              {errors.numeroRichiesta && (
+                <p className="mt-1 text-sm text-red-600">{errors.numeroRichiesta.message}</p>
+              )}
             </div>
             <div>
               <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
@@ -578,36 +592,6 @@ export function DataForm({ onSubmit }: DataFormProps) {
                           value={bene.nmu || ""}
                           onChange={(e) => updateBene(index, "nmu", e.target.value)}
                           placeholder="Inserisci NMU"
-                          className="mt-1 h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {bene.categoria === "Monitor" && (
-                  <div className="space-y-4 p-3 bg-blue-50 dark:bg-blue-900/30 rounded-lg border border-blue-200 dark:border-blue-900/50">
-                    <h4 className="font-medium text-blue-700 dark:text-blue-300">Dati Fornitura</h4>
-                    <div className="grid gap-4 sm:grid-cols-2">
-                      <div>
-                        <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                          Fornitore
-                        </label>
-                        <Input
-                          value={bene.fornitore || ""}
-                          onChange={(e) => updateBene(index, "fornitore", e.target.value)}
-                          placeholder="Inserisci fornitore"
-                          className="mt-1 h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
-                        />
-                      </div>
-                      <div>
-                        <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                          N° Fattura
-                        </label>
-                        <Input
-                          value={bene.numeroFattura || ""}
-                          onChange={(e) => updateBene(index, "numeroFattura", e.target.value)}
-                          placeholder="Inserisci numero fattura"
                           className="mt-1 h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
                         />
                       </div>
