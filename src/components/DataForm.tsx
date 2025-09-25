@@ -106,8 +106,12 @@ export function DataForm({ onSubmit }: DataFormProps) {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    // Combine the protocol number with the year from the selected date
+    const year = format(data, "yy");
+    const numeroRichiestaCompleto = `${numeroRichiesta}/${year}`;
+    
     onSubmit({
-      numeroRichiesta,
+      numeroRichiesta: numeroRichiestaCompleto,
       nome,
       sede,
       area,
@@ -200,12 +204,20 @@ export function DataForm({ onSubmit }: DataFormProps) {
           <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
             Prot
           </label>
-          <Input
-            placeholder="Inserisci numero protocollo"
-            value={numeroRichiesta}
-            onChange={(e) => setNumeroRichiesta(e.target.value)}
-            className="mt-1 h-10 bg-white dark:bg-gray-700"
-          />
+          <div className="flex mt-1">
+            <Input
+              placeholder="Inserisci numero"
+              value={numeroRichiesta}
+              onChange={(e) => setNumeroRichiesta(e.target.value)}
+              className="h-10 bg-white dark:bg-gray-700 rounded-r-none"
+            />
+            <div className="flex items-center px-3 bg-gray-100 dark:bg-gray-600 text-sm font-medium text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-500 rounded-r-md">
+              {format(data, "yy")}
+            </div>
+          </div>
+          <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+            Il formato sarà XXXX/{format(data, "yy")} (l'anno viene preso dalla data selezionata)
+          </p>
         </div>
         <div>
           <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
