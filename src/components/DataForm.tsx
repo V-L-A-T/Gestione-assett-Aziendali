@@ -43,7 +43,6 @@ const formSchema = z.object({
       fornitore: z.string().optional(),
       numeroFattura: z.string().optional(),
       note: z.string().optional(),
-      numeroTelefono: z.string().optional(),
       imei1: z.string().optional(),
       imei2: z.string().optional(),
       pin: z.string().optional(),
@@ -51,7 +50,7 @@ const formSchema = z.object({
       iccid: z.string().optional(),
       nmu: z.string().optional(),
       operatore: z.string().optional(),
-      provenienza: z.string().optional(),
+      refRiassegnazione: z.string().optional(),
       descrizione: z.string().optional(),
     })
   ),
@@ -84,7 +83,6 @@ export function DataForm({ onSubmit }: DataFormProps) {
           fornitore: "",
           numeroFattura: "",
           note: "",
-          numeroTelefono: "",
           imei1: "",
           imei2: "",
           pin: "",
@@ -92,7 +90,7 @@ export function DataForm({ onSubmit }: DataFormProps) {
           iccid: "",
           nmu: "",
           operatore: "",
-          provenienza: "",
+          refRiassegnazione: "",
           descrizione: "",
         },
       ],
@@ -114,7 +112,6 @@ export function DataForm({ onSubmit }: DataFormProps) {
       fornitore: "",
       numeroFattura: "",
       note: "",
-      numeroTelefono: "",
       imei1: "",
       imei2: "",
       pin: "",
@@ -122,7 +119,7 @@ export function DataForm({ onSubmit }: DataFormProps) {
       iccid: "",
       nmu: "",
       operatore: "",
-      provenienza: "",
+      refRiassegnazione: "",
       descrizione: "",
     };
     setValue("beni", [...beni, newBene]);
@@ -162,7 +159,6 @@ export function DataForm({ onSubmit }: DataFormProps) {
           fornitore: "",
           numeroFattura: "",
           note: "",
-          numeroTelefono: "",
           imei1: "",
           imei2: "",
           pin: "",
@@ -170,7 +166,7 @@ export function DataForm({ onSubmit }: DataFormProps) {
           iccid: "",
           nmu: "",
           operatore: "",
-          provenienza: "",
+          refRiassegnazione: "",
           descrizione: "",
         },
       ],
@@ -472,17 +468,6 @@ export function DataForm({ onSubmit }: DataFormProps) {
                     <div className="grid gap-4 sm:grid-cols-2">
                       <div>
                         <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                          Numero di Telefono
-                        </label>
-                        <Input
-                          value={bene.numeroTelefono || ""}
-                          onChange={(e) => updateBene(index, "numeroTelefono", e.target.value)}
-                          placeholder="Inserisci numero di telefono"
-                          className="mt-1 h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
-                        />
-                      </div>
-                      <div>
-                        <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
                           IMEI 1
                         </label>
                         <Input
@@ -618,12 +603,12 @@ export function DataForm({ onSubmit }: DataFormProps) {
                     <h4 className="font-medium text-yellow-700 dark:text-yellow-300">Dati Riassegnazione</h4>
                     <div>
                       <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                        Provenienza
+                        REF
                       </label>
                       <Input
-                        value={bene.provenienza || ""}
-                        onChange={(e) => updateBene(index, "provenienza", e.target.value)}
-                        placeholder="Da chi proviene il bene"
+                        value={bene.refRiassegnazione || ""}
+                        onChange={(e) => updateBene(index, "refRiassegnazione", e.target.value)}
+                        placeholder="Inserisci numero sequenziale"
                         className="mt-1 h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
                       />
                     </div>

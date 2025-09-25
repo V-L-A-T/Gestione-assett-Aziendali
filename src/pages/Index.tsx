@@ -26,7 +26,6 @@ type DataItem = {
     modello: string;
     stato: string;
     note?: string;
-    numeroTelefono?: string;
     imei1?: string;
     imei2?: string;
     pin?: string;
@@ -34,7 +33,7 @@ type DataItem = {
     iccid?: string;
     nmu?: string;
     operatore?: string;
-    provenienza?: string;
+    refRiassegnazione?: string;
     descrizione?: string;
     fornitore?: string;
     numeroFattura?: string;
@@ -90,7 +89,6 @@ const Index = () => {
         modello: bene.modello,
         stato: bene.stato,
         note: bene.note,
-        numeroTelefono: bene.numeroTelefono,
         imei1: bene.imei1,
         imei2: bene.imei2,
         pin: bene.pin,
@@ -98,7 +96,7 @@ const Index = () => {
         iccid: bene.iccid,
         nmu: bene.nmu,
         operatore: bene.operatore,
-        provenienza: bene.provenienza,
+        refRiassegnazione: bene.refRiassegnazione,
         descrizione: bene.descrizione,
         fornitore: bene.fornitore,
         numeroFattura: bene.numeroFattura,
@@ -120,7 +118,7 @@ const Index = () => {
       return;
     }
 
-    const headers = ["Num. Richiesta", "Nome", "Sede", "Area", "Note", "Data", "Categoria", "Modello", "Seriale", "Stato", "Provenienza", "Note", "Numero Telefono", "IMEI", "Operatore", "PIN", "PUK", "ICCID", "NMU", "Fornitore", "Numero Fattura"];
+    const headers = ["Num. Richiesta", "Nome", "Sede", "Area", "Note", "Data", "Categoria", "Modello", "Seriale", "Stato", "REF", "Note", "IMEI", "Operatore", "PIN", "PUK", "ICCID", "NMU", "Fornitore", "Numero Fattura"];
     const rows: string[][] = [];
     
     dataList.forEach(item => {
@@ -136,9 +134,8 @@ const Index = () => {
           bene.modello,
           bene.seriale,
           bene.stato,
-          bene.provenienza || "",
+          bene.refRiassegnazione || "",
           bene.note || "",
-          bene.numeroTelefono || "",
           bene.imei1 || "",
           bene.operatore || "",
           bene.pin || "",
@@ -175,7 +172,7 @@ const Index = () => {
       const lines = text.split("\n");
       const headers = lines[0].split(";").map(h => h.trim());
 
-      const expectedHeaders = ["Num. Richiesta", "Nome", "Sede", "Area", "Note", "Data", "Categoria", "Modello", "Seriale", "Stato", "Provenienza", "Note", "Numero Telefono", "IMEI", "Operatore", "PIN", "PUK", "ICCID", "NMU", "Fornitore", "Numero Fattura"];
+      const expectedHeaders = ["Num. Richiesta", "Nome", "Sede", "Area", "Note", "Data", "Categoria", "Modello", "Seriale", "Stato", "REF", "Note", "IMEI", "Operatore", "PIN", "PUK", "ICCID", "NMU", "Fornitore", "Numero Fattura"];
       if (headers.length !== expectedHeaders.length || !expectedHeaders.every((h, i) => headers[i] === h)) {
         alert("❌ Il file CSV non ha il formato corretto.");
         return;
@@ -203,9 +200,8 @@ const Index = () => {
           modello,
           seriale,
           stato,
-          provenienza = "",
+          refRiassegnazione = "",
           noteBene = "",
-          numeroTelefono = "",
           imei = "",
           operatore = "",
           pin = "",
@@ -243,17 +239,16 @@ const Index = () => {
           modello,
           stato: stato as "nuovo" | "vecchio",
           note: noteBene || undefined,
-          numeroTelefono: numeroTelefono || undefined,
           imei1: imei || undefined,
           pin: pin || undefined,
           puk: puk || undefined,
           iccid: iccid || undefined,
           nmu: nmu || undefined,
           operatore: operatore || undefined,
+          refRiassegnazione: refRiassegnazione || undefined,
+          descrizione: undefined,
           fornitore: fornitore || undefined,
           numeroFattura: numeroFattura || undefined,
-          provenienza: provenienza || undefined,
-          descrizione: undefined,
         });
       }
 
@@ -296,9 +291,8 @@ const Index = () => {
           bene.modello,
           bene.seriale,
           bene.stato,
-          bene.provenienza || '',
+          bene.refRiassegnazione || '',
           bene.note || '',
-          bene.numeroTelefono || '',
           bene.imei1 || '',
           bene.operatore || '',
           bene.pin || '',
@@ -313,7 +307,7 @@ const Index = () => {
     
     autoTable(doc, {
       startY: 40,
-      head: [['Num. Richiesta', 'Nome', 'Sede', 'Area', 'Note', 'Data', 'Categoria', 'Modello', 'Seriale', 'Stato', 'Provenienza', 'Note', 'Numero Telefono', 'IMEI', 'Operatore', 'PIN', 'PUK', 'ICCID', 'NMU', 'Fornitore', 'Numero Fattura']],
+      head: [['Num. Richiesta', 'Nome', 'Sede', 'Area', 'Note', 'Data', 'Categoria', 'Modello', 'Seriale', 'Stato', 'REF', 'Note', 'IMEI', 'Operatore', 'PIN', 'PUK', 'ICCID', 'NMU', 'Fornitore', 'Numero Fattura']],
       body: tableData,
       theme: 'striped',
       styles: { fontSize: 10 },
@@ -340,7 +334,7 @@ const Index = () => {
       // Cerca se c'è almeno un bene nella richiesta che corrisponde ai criteri
       const matchesBene = item.beni.some(bene => {
         // Crea una stringa con tutti i valori del bene per la ricerca globale
-        const beneText = `${bene.categoria} ${bene.seriale} ${bene.modello} ${bene.stato} ${bene.note || ''} ${bene.numeroTelefono || ''} ${bene.imei1 || ''} ${bene.imei2 || ''} ${bene.pin || ''} ${bene.puk || ''} ${bene.iccid || ''} ${bene.nmu || ''} ${bene.operatore || ''} ${bene.provenienza || ''} ${bene.descrizione || ''} ${bene.fornitore || ''} ${bene.numeroFattura || ''}`.toLowerCase();
+        const beneText = `${bene.categoria} ${bene.seriale} ${bene.modello} ${bene.stato} ${bene.note || ''} ${bene.imei1 || ''} ${bene.imei2 || ''} ${bene.pin || ''} ${bene.puk || ''} ${bene.iccid || ''} ${bene.nmu || ''} ${bene.operatore || ''} ${bene.refRiassegnazione || ''} ${bene.descrizione || ''} ${bene.fornitore || ''} ${bene.numeroFattura || ''}`.toLowerCase();
         
         // Crea una stringa con tutti i valori della richiesta per la ricerca globale
         const requestText = `${item.numeroRichiesta} ${item.nome} ${item.sede} ${item.area} ${item.note} ${item.data}`.toLowerCase();
@@ -353,7 +347,7 @@ const Index = () => {
         // Controlla i filtri specifici
         const matchesSpecific = (
           (seriale === "" || bene.seriale.toLowerCase().includes(seriale.toLowerCase())) &&
-          (provenienza === "" || bene.provenienza?.toLowerCase().includes(provenienza.toLowerCase()))
+          (provenienza === "" || bene.refRiassegnazione?.toLowerCase().includes(provenienza.toLowerCase()))
         );
         
         return matchesSearchTerm && matchesSpecific;
