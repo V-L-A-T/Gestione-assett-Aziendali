@@ -174,13 +174,6 @@ export function DataForm({ onSubmit }: DataFormProps) {
     });
   };
 
-  // Formatta il numero di richiesta con le ultime 2 cifre dell'anno dalla data selezionata
-  const formatNumeroRichiesta = (numero: string) => {
-    if (!numero) return "";
-    const year = data ? format(data, "yy") : format(new Date(), "yy");
-    return `${numero}/${year}`;
-  };
-
   // Estrae il numero principale dal formato completo
   const extractNumero = (fullNumero: string) => {
     if (!fullNumero) return "";
@@ -203,7 +196,7 @@ export function DataForm({ onSubmit }: DataFormProps) {
               <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
                 Numero Richiesta *
               </label>
-              <div className="flex">
+              <div className="flex items-center space-x-2">
                 <Input
                   {...register("numeroRichiesta", {
                     onChange: (e) => {
@@ -213,14 +206,15 @@ export function DataForm({ onSubmit }: DataFormProps) {
                       setValue("numeroRichiesta", fullValue, { shouldValidate: true });
                     }
                   })}
-                  placeholder="4 cifre"
-                  className="mt-1 h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 rounded-r-none w-24"
+                  placeholder="1234"
+                  className="mt-1 h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 w-24 text-center"
                   type="text"
                   inputMode="numeric"
                   pattern="[0-9]*"
                   value={watch("numeroRichiesta") ? extractNumero(watch("numeroRichiesta")) : ""}
                 />
-                <div className="flex items-center px-3 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 border-y border-r border-gray-300 dark:border-gray-600 rounded-r-md h-10">
+                <span className="text-xl font-bold text-gray-400">/</span>
+                <div className="flex items-center justify-center h-10 w-12 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 rounded-md">
                   <span className="text-sm font-medium">
                     {data ? format(data, "yy") : format(new Date(), "yy")}
                   </span>
