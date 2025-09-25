@@ -336,7 +336,7 @@ export function DataForm({ onSubmit }: DataFormProps) {
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="nuovo">Nuovo</SelectItem>
-                        <SelectItem value="vecchio">Riassegnato</SelectItem>
+                        <SelectItem value="vecchio">REF</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -536,7 +536,7 @@ export function DataForm({ onSubmit }: DataFormProps) {
                   </div>
                 )}
 
-                {bene.categoria === "vecchio" && (
+                {bene.stato === "vecchio" && (
                   <div className="space-y-4 p-3 bg-yellow-50 dark:bg-yellow-900/30 rounded-lg border border-yellow-200 dark:border-yellow-900/50">
                     <h4 className="font-medium text-yellow-700 dark:text-yellow-300">Dati Riassegnazione</h4>
                     <div>
