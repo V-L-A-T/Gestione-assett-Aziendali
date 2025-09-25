@@ -564,33 +564,6 @@ export function DataForm({ onSubmit }: DataFormProps) {
                 </div>
               )}
               
-              {bene.stato === "vecchio" && (
-                <div>
-                  <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                    Provenienza (REF)
-                  </label>
-                  <Input
-                    placeholder="Inserisci provenienza"
-                    value={bene.refRiassegnazione || ""}
-                    onChange={(e) => updateBene(index, "refRiassegnazione", e.target.value)}
-                    className="mt-1 h-10 bg-white dark:bg-gray-700"
-                  />
-                </div>
-              )}
-              
-              <div className="md:col-span-2 lg:col-span-3">
-                <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Note
-                </label>
-                <Textarea
-                  placeholder="Inserisci eventuali note"
-                  value={bene.note || ""}
-                  onChange={(e) => updateBene(index, "note", e.target.value)}
-                  className="mt-1 bg-white dark:bg-gray-700"
-                  rows={2}
-                />
-              </div>
-              
               <div>
                 <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
                   Descrizione
@@ -617,6 +590,20 @@ export function DataForm({ onSubmit }: DataFormProps) {
                   <option value="vecchio">Riassegnato</option>
                 </select>
               </div>
+              
+              {bene.stato === "vecchio" && (
+                <div>
+                  <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                    Provenienza (REF)
+                  </label>
+                  <Input
+                    placeholder="Inserisci provenienza"
+                    value={bene.refRiassegnazione || ""}
+                    onChange={(e) => updateBene(index, "refRiassegnazione", e.target.value)}
+                    className="mt-1 h-10 bg-white dark:bg-gray-700"
+                  />
+                </div>
+              )}
               
               {bene.stato === "nuovo" && (
                 <>
@@ -645,6 +632,19 @@ export function DataForm({ onSubmit }: DataFormProps) {
                   </div>
                 </>
               )}
+              
+              <div className="md:col-span-2 lg:col-span-3">
+                <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                  Note
+                </label>
+                <Textarea
+                  placeholder="Inserisci eventuali note"
+                  value={bene.note || ""}
+                  onChange={(e) => updateBene(index, "note", e.target.value)}
+                  className="mt-1 bg-white dark:bg-gray-700"
+                  rows={2}
+                />
+              </div>
             </div>
           </motion.div>
         ))}
