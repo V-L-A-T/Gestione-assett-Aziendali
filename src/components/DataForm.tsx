@@ -460,61 +460,6 @@ export function DataForm({ onSubmit }: DataFormProps) {
                 />
               </div>
               
-              <div>
-                <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Descrizione
-                </label>
-                <Textarea
-                  placeholder="Inserisci descrizione"
-                  value={bene.descrizione || ""}
-                  onChange={(e) => updateBene(index, "descrizione", e.target.value)}
-                  className="mt-1 bg-white dark:bg-gray-700"
-                  rows={2}
-                />
-              </div>
-              
-              <div>
-                <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Stato
-                </label>
-                <select
-                  className="w-full p-2 border rounded-md bg-white dark:bg-gray-700 text-sm h-10 mt-1"
-                  value={bene.stato}
-                  onChange={(e) => updateBene(index, "stato", e.target.value)}
-                >
-                  <option value="nuovo">Nuovo</option>
-                  <option value="vecchio">Riassegnato</option>
-                </select>
-              </div>
-              
-              {bene.stato === "nuovo" && (
-                <>
-                  <div>
-                    <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                      Fornitore
-                    </label>
-                    <Input
-                      placeholder="Inserisci fornitore"
-                      value={bene.fornitore || ""}
-                      onChange={(e) => updateBene(index, "fornitore", e.target.value)}
-                      className="mt-1 h-10 bg-white dark:bg-gray-700"
-                    />
-                  </div>
-                  
-                  <div>
-                    <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                      N° Fattura
-                    </label>
-                    <Input
-                      placeholder="Inserisci numero fattura"
-                      value={bene.numeroFattura || ""}
-                      onChange={(e) => updateBene(index, "numeroFattura", e.target.value)}
-                      className="mt-1 h-10 bg-white dark:bg-gray-700"
-                    />
-                  </div>
-                </>
-              )}
-              
               {bene.categoria === "SIM" && (
                 <>
                   <div>
@@ -645,6 +590,61 @@ export function DataForm({ onSubmit }: DataFormProps) {
                   rows={2}
                 />
               </div>
+              
+              <div>
+                <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                  Descrizione
+                </label>
+                <Textarea
+                  placeholder="Inserisci descrizione"
+                  value={bene.descrizione || ""}
+                  onChange={(e) => updateBene(index, "descrizione", e.target.value)}
+                  className="mt-1 bg-white dark:bg-gray-700"
+                  rows={2}
+                />
+              </div>
+              
+              <div>
+                <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                  Stato
+                </label>
+                <select
+                  className="w-full p-2 border rounded-md bg-white dark:bg-gray-700 text-sm h-10 mt-1"
+                  value={bene.stato}
+                  onChange={(e) => updateBene(index, "stato", e.target.value)}
+                >
+                  <option value="nuovo">Nuovo</option>
+                  <option value="vecchio">Riassegnato</option>
+                </select>
+              </div>
+              
+              {bene.stato === "nuovo" && (
+                <>
+                  <div>
+                    <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                      Fornitore
+                    </label>
+                    <Input
+                      placeholder="Inserisci fornitore"
+                      value={bene.fornitore || ""}
+                      onChange={(e) => updateBene(index, "fornitore", e.target.value)}
+                      className="mt-1 h-10 bg-white dark:bg-gray-700"
+                    />
+                  </div>
+                  
+                  <div>
+                    <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                      N° Fattura
+                    </label>
+                    <Input
+                      placeholder="Inserisci numero fattura"
+                      value={bene.numeroFattura || ""}
+                      onChange={(e) => updateBene(index, "numeroFattura", e.target.value)}
+                      className="mt-1 h-10 bg-white dark:bg-gray-700"
+                    />
+                  </div>
+                </>
+              )}
             </div>
           </motion.div>
         ))}
