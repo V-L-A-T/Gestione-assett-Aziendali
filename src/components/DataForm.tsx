@@ -23,45 +23,14 @@ const categories = [
   "Altro",
 ];
 
-// Opzioni per Sede
-const sedi = [
-  "Ragusa",
-  "Modica",
-  "Vittoria",
-  "Santa Croce",
-  "Comiso",
-  "Pozzallo",
-  "Ispica",
-  "Chiaramonte Gulfi",
-  "Giarratana",
-  "Santa Croce Camerina"
-];
-
-// Opzioni per Area
-const aree = [
-  "Amministrazione",
-  "Commerciale",
-  "Tecnico",
-  "Produzione",
-  "Magazzino",
-  "Logistica",
-  "HR",
-  "IT",
-  "Finanza",
-  "Marketing",
-  "Acquisti",
-  "Qualità",
-  "Manutenzione",
-  "Formazione",
-  "Sicurezza"
-];
-
 const formSchema = z.object({
   numeroRichiesta: z.string().min(1, "Il numero di richiesta è obbligatorio"),
   nome: z.string().min(1, "Il nome è obbligatorio"),
   cognome: z.string().min(1, "Il cognome è obbligatorio"),
   sede: z.string().min(1, "La sede è obbligatoria"),
+  sedeAltro: z.string().optional(),
   area: z.string().min(1, "L'area è obbligatoria"),
+  areaAltro: z.string().optional(),
   note: z.string().optional(),
   data: z.date(),
   beni: z.array(
@@ -132,6 +101,8 @@ export function DataForm({ onSubmit }: DataFormProps) {
   });
 
   const beni = watch("beni") || [];
+  const sede = watch("sede");
+  const area = watch("area");
 
   const addBene = () => {
     const newBene: FormData["beni"][0] = {
@@ -261,22 +232,40 @@ export function DataForm({ onSubmit }: DataFormProps) {
                 Sede *
               </label>
               <Select
-                value={watch("sede")}
-                onValueChange={(value) => setValue("sede", value)}
+                value={sede}
+                onValueChange={(value) => {
+                  setValue("sede", value);
+                  if (value !== "Altro") {
+                    setValue("sedeAltro", "");
+                  }
+                }}
               >
                 <SelectTrigger className="h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600">
                   <SelectValue placeholder="Seleziona sede" />
                 </SelectTrigger>
                 <SelectContent>
-                  {sedi.map((sede) => (
-                    <SelectItem key={sede} value={sede}>
-                      {sede}
-                    </SelectItem>
-                  ))}
+                  <SelectItem value="Ragusa">Ragusa</SelectItem>
+                  <SelectItem value="Catania">Catania</SelectItem>
+                  <SelectItem value="Palermo">Palermo</SelectItem>
+                  <SelectItem value="Bari">Bari</SelectItem>
+                  <SelectItem value="Roma">Roma</SelectItem>
+                  <SelectItem value="Altro">Altro</SelectItem>
                 </SelectContent>
               </Select>
               {errors.sede && (
                 <p className="mt-1 text-sm text-red-600">{errors.sede.message}</p>
+              )}
+              {sede === "Altro" && (
+                <div className="mt-2">
+                  <Input
+                    {...register("sedeAltro")}
+                    placeholder="Specificare sede"
+                    className="h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
+                  />
+                  {errors.sedeAltro && (
+                    <p className="mt-1 text-sm text-red-600">La sede è obbligatoria</p>
+                  )}
+                </div>
               )}
             </div>
             <div>
@@ -284,22 +273,42 @@ export function DataForm({ onSubmit }: DataFormProps) {
                 Area *
               </label>
               <Select
-                value={watch("area")}
-                onValueChange={(value) => setValue("area", value)}
+                value={area}
+                onValueChange={(value) => {
+                  setValue("area", value);
+                  if (value !== "Altro") {
+                    setValue("areaAltro", "");
+                  }
+                }}
               >
                 <SelectTrigger className="h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600">
                   <SelectValue placeholder="Seleziona area" />
                 </SelectTrigger>
                 <SelectContent>
-                  {aree.map((area) => (
-                    <SelectItem key={area} value={area}>
-                      {area}
-                    </SelectItem>
-                  ))}
+                  <SelectItem value="Amministrazione">Amministrazione</SelectItem>
+                  <SelectItem value="Direzione">Direzione</SelectItem>
+                  <SelectItem value="Tecnica">Tecnica</SelectItem>
+                  <SelectItem value="Commerciale">Commerciale</SelectItem>
+                  <SelectItem value="Dev">Dev</SelectItem>
+                  <SelectItem value="Laboratorio">Laboratorio</SelectItem>
+                  <SelectItem value="Logistica">Logistica</SelectItem>
+                  <SelectItem value="Altro">Altro</SelectItem>
                 </SelectContent>
               </Select>
               {errors.area && (
                 <p className="mt-1 text-sm text-red-600">{errors.area.message}</p>
+              )}
+              {area === "Altro" && (
+                <div className="mt-2">
+                  <Input
+                    {...register("areaAltro")}
+                    placeholder="Specificare area"
+                    className="h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
+                  />
+                  {errors.areaAltro && (
+                    <p className="mt-1 text-sm text-red-600">L'area è obbligatoria</p>
+                  )}
+                </div>
               )}
             </div>
             <div className="sm:col-span-2">
