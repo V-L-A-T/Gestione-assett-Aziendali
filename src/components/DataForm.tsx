@@ -661,7 +661,7 @@ export function DataForm({ onSubmit }: DataFormProps) {
 
       <Button
         type="submit"
-        className="w-full bg-gradient-to-r from-brand-600 to-brand-700 hover:from-brand-700 hover:to-brand-800 text-white font-semibold py-2 px-4 rounded-lg shadow"
+        className="w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-2 px-4 rounded-lg shadow"
       >
         ✅ Salva Assegnazione
       </Button>
