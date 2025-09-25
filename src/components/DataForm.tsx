@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -24,7 +24,6 @@ const categories = [
 ];
 
 const formSchema = z.object({
-  numeroRichiesta: z.string().min(1, "Il numero di richiesta è obbligatorio"),
   nome: z.string().min(1, "Il nome è obbligatorio"),
   cognome: z.string().min(1, "Il cognome è obbligatorio"),
   sede: z.string().min(1, "La sede è obbligatoria"),
@@ -56,7 +55,9 @@ const formSchema = z.object({
   ),
 });
 
-export type FormData = z.infer<typeof formSchema>;
+export type FormData = z.infer<typeof formSchema> & {
+  numeroRichiesta: string;
+};
 
 interface DataFormProps {
   onSubmit: (data: FormData) => void;
@@ -102,6 +103,11 @@ export function DataForm({ onSubmit }: DataFormProps) {
   const sede = watch("sede");
   const area = watch("area");
 
+  // Genera un numero progressivo basato sul timestamp
+  const generateNumeroRichiesta = () => {
+    return `REQ${Date.now()}`;
+  };
+
   const addBene = () => {
     const newBene: FormData["beni"][0] = {
       categoria: "",
@@ -140,9 +146,14 @@ export function DataForm({ onSubmit }: DataFormProps) {
   };
 
   const onSubmitForm = (data: FormData) => {
-    onSubmit(data);
+    // Aggiungi il numero di richiesta generato automaticamente
+    const dataWithNumeroRichiesta = {
+      ...data,
+      numeroRichiesta: generateNumeroRichiesta(),
+    };
+    
+    onSubmit(dataWithNumeroRichiesta);
     reset({
-      numeroRichiesta: "",
       nome: "",
       cognome: "",
       sede: "",
@@ -186,16 +197,13 @@ export function DataForm({ onSubmit }: DataFormProps) {
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                Numero Richiesta *
+                Numero Richiesta
               </label>
               <Input
-                {...register("numeroRichiesta")}
-                placeholder="Inserisci numero richiesta"
-                className="mt-1 h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
+                value={generateNumeroRichiesta()}
+                readOnly
+                className="mt-1 h-10 bg-gray-100 dark:bg-gray-700 border-gray-300 dark:border-gray-600 font-mono text-sm"
               />
-              {errors.numeroRichiesta && (
-                <p className="mt-1 text-sm text-red-600">{errors.numeroRichiesta.message}</p>
-              )}
             </div>
             <div>
               <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
