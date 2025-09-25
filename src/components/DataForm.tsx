@@ -15,6 +15,7 @@ import { motion } from "framer-motion";
 export type FormData = {
   numeroRichiesta: string;
   nome: string;
+  cognome: string;
   sede: string;
   area: string;
   note: string;
@@ -55,9 +56,29 @@ const CATEGORIE = [
   "Altro"
 ];
 
+const SEDI = [
+  "Ragusa",
+  "Modica",
+  "Pozzallo",
+  "Santa Croce",
+  "Comiso"
+];
+
+const AREE = [
+  "Amministrazione",
+  "Produzione",
+  "Manutenzione",
+  "Logistica",
+  "Commerciale",
+  "Acquisti",
+  "Magazzino",
+  "Informatica"
+];
+
 export function DataForm({ onSubmit }: DataFormProps) {
   const [numeroRichiesta, setNumeroRichiesta] = useState("");
   const [nome, setNome] = useState("");
+  const [cognome, setCognome] = useState("");
   const [sede, setSede] = useState("");
   const [area, setArea] = useState("");
   const [note, setNote] = useState("");
@@ -110,9 +131,13 @@ export function DataForm({ onSubmit }: DataFormProps) {
     const year = format(data, "yy");
     const numeroRichiestaCompleto = `${numeroRichiesta}/${year}`;
     
+    // Combine nome and cognome
+    const nomeCompleto = `${nome} ${cognome}`;
+    
     onSubmit({
       numeroRichiesta: numeroRichiestaCompleto,
-      nome,
+      nome: nomeCompleto,
+      cognome,
       sede,
       area,
       note,
@@ -122,6 +147,7 @@ export function DataForm({ onSubmit }: DataFormProps) {
     // Reset form
     setNumeroRichiesta("");
     setNome("");
+    setCognome("");
     setSede("");
     setArea("");
     setNote("");
@@ -232,25 +258,48 @@ export function DataForm({ onSubmit }: DataFormProps) {
         </div>
         <div>
           <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-            Sede
+            Cognome
           </label>
           <Input
-            placeholder="Inserisci sede"
-            value={sede}
-            onChange={(e) => setSede(e.target.value)}
+            placeholder="Inserisci cognome"
+            value={cognome}
+            onChange={(e) => setCognome(e.target.value)}
             className="mt-1 h-10 bg-white dark:bg-gray-700"
           />
         </div>
         <div>
           <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+            Sede
+          </label>
+          <select
+            className="w-full p-2 border rounded-md bg-white dark:bg-gray-700 text-sm h-10 mt-1"
+            value={sede}
+            onChange={(e) => setSede(e.target.value)}
+          >
+            <option value="">Seleziona sede</option>
+            {SEDI.map((sede) => (
+              <option key={sede} value={sede}>
+                {sede}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
             Area
           </label>
-          <Input
-            placeholder="Inserisci area"
+          <select
+            className="w-full p-2 border rounded-md bg-white dark:bg-gray-700 text-sm h-10 mt-1"
             value={area}
             onChange={(e) => setArea(e.target.value)}
-            className="mt-1 h-10 bg-white dark:bg-gray-700"
-          />
+          >
+            <option value="">Seleziona area</option>
+            {AREE.map((area) => (
+              <option key={area} value={area}>
+                {area}
+              </option>
+            ))}
+          </select>
         </div>
         <div className="sm:col-span-1 md:col-span-2">
           <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
