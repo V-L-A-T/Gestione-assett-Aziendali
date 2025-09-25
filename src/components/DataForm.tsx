@@ -57,11 +57,11 @@ const CATEGORIE = [
 ];
 
 const SEDI = [
-  "Ragusa",
-  "Modica",
-  "Pozzallo",
-  "Santa Croce",
-  "Comiso"
+  "Sede di Ragusa",
+  "Sede di Modica",
+  "Sede di Pozzallo",
+  "Sede di Santa Croce",
+  "Sede di Comiso"
 ];
 
 const AREE = [
