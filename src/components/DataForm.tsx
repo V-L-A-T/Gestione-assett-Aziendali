@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { Label } from "@/components/ui/label";
 
 export type FormData = {
+  numeroSequenziale: string;
   numeroRichiesta: string;
   nome: string;
   sede: string;
@@ -41,6 +42,7 @@ export type FormData = {
 type Category = "Notebook" | "Pc Fisso" | "Monitor" | "Smartphone" | "SIM" | "Accessori" | "Altro";
 
 export function DataForm({ onSubmit }: { onSubmit: (data: FormData) => void }) {
+  const [numeroSequenziale, setNumeroSequenziale] = useState("");
   const [numeroRichiesta, setNumeroRichiesta] = useState("");
   const [nome, setNome] = useState("");
   const [sede, setSede] = useState("");
@@ -131,6 +133,7 @@ export function DataForm({ onSubmit }: { onSubmit: (data: FormData) => void }) {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     onSubmit({
+      numeroSequenziale,
       numeroRichiesta,
       nome,
       sede,
@@ -140,6 +143,7 @@ export function DataForm({ onSubmit }: { onSubmit: (data: FormData) => void }) {
       beni,
     });
     // Reset form
+    setNumeroSequenziale("");
     setNumeroRichiesta("");
     setNome("");
     setSede("");
@@ -178,7 +182,22 @@ export function DataForm({ onSubmit }: { onSubmit: (data: FormData) => void }) {
       <div className="grid gap-6 md:grid-cols-2">
         {/* Campi spostati in alto */}
         <div className="space-y-4">
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div className="space-y-2">
+              <Label htmlFor="numeroSequenziale" className="text-red-600 dark:text-red-400 font-medium">
+                Seq. *
+              </Label>
+              <Input
+                id="numeroSequenziale"
+                type="number"
+                placeholder="001"
+                value={numeroSequenziale}
+                onChange={(e) => setNumeroSequenziale(e.target.value)}
+                required
+                className="h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
+              />
+            </div>
+            
             <div className="space-y-2">
               <Label htmlFor="numeroRichiesta" className="text-red-600 dark:text-red-400 font-medium">
                 N° Richiesta *
