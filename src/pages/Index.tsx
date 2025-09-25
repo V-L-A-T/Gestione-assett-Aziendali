@@ -271,7 +271,13 @@ const Index = () => {
   };
 
   const handleCreatePDF = () => {
-    const doc = new jsPDF();
+    // Create a landscape (horizontal) document
+    const doc = new jsPDF({
+      orientation: 'landscape',
+      unit: 'mm',
+      format: 'a4'
+    });
+    
     doc.setFontSize(18);
     doc.text("Elenco Beni Aziendali", 14, 22);
     doc.setFontSize(11);
