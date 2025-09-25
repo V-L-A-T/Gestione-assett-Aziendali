@@ -462,6 +462,36 @@ export function DataForm({ onSubmit }: { onSubmit: (data: FormData) => void }) {
                 </select>
               </div>
 
+              {bene.stato === "nuovo" && (
+                <>
+                  <div className="space-y-2">
+                    <Label htmlFor={`fornitore-${index}`}>Fornitore</Label>
+                    <Input
+                      id={`fornitore-${index}`}
+                      placeholder="Inserisci fornitore"
+                      value={bene.fornitore || ""}
+                      onChange={(e) =>
+                        updateBene(index, "fornitore", e.target.value)
+                      }
+                      className="h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
+                    />
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label htmlFor={`numeroFattura-${index}`}>N° Fattura</Label>
+                    <Input
+                      id={`numeroFattura-${index}`}
+                      placeholder="Inserisci numero fattura"
+                      value={bene.numeroFattura || ""}
+                      onChange={(e) =>
+                        updateBene(index, "numeroFattura", e.target.value)
+                      }
+                      className="h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
+                    />
+                  </div>
+                </>
+              )}
+
               {bene.categoria === "Smartphone" && (
                 <>
                   <div className="space-y-2">
@@ -620,36 +650,6 @@ export function DataForm({ onSubmit }: { onSubmit: (data: FormData) => void }) {
                       className="h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
                     />
                   </div>
-
-                  {bene.categoria === "Monitor" && (
-                    <>
-                      <div className="space-y-2">
-                        <Label htmlFor={`fornitore-${index}`}>Fornitore</Label>
-                        <Input
-                          id={`fornitore-${index}`}
-                          placeholder="Inserisci fornitore"
-                          value={bene.fornitore || ""}
-                          onChange={(e) =>
-                            updateBene(index, "fornitore", e.target.value)
-                          }
-                          className="h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
-                        />
-                      </div>
-                      
-                      <div className="space-y-2">
-                        <Label htmlFor={`numeroFattura-${index}`}>Numero Fattura</Label>
-                        <Input
-                          id={`numeroFattura-${index}`}
-                          placeholder="Inserisci numero fattura"
-                          value={bene.numeroFattura || ""}
-                          onChange={(e) =>
-                            updateBene(index, "numeroFattura", e.target.value)
-                          }
-                          className="h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
-                        />
-                      </div>
-                    </>
-                  )}
                 </>
               )}
             </div>
