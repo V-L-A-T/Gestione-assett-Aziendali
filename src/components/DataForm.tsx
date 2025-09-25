@@ -24,7 +24,6 @@ const categories = [
 ];
 
 const formSchema = z.object({
-  numeroSequenziale: z.string().min(1, "Il numero sequenziale è obbligatorio"),
   numeroRichiesta: z.string().min(1, "Il numero di richiesta è obbligatorio"),
   nome: z.string().min(1, "Il nome è obbligatorio"),
   cognome: z.string().min(1, "Il cognome è obbligatorio"),
@@ -143,7 +142,6 @@ export function DataForm({ onSubmit }: DataFormProps) {
   const onSubmitForm = (data: FormData) => {
     onSubmit(data);
     reset({
-      numeroSequenziale: "",
       numeroRichiesta: "",
       nome: "",
       cognome: "",
@@ -188,19 +186,6 @@ export function DataForm({ onSubmit }: DataFormProps) {
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                Numero Sequenziale *
-              </label>
-              <Input
-                {...register("numeroSequenziale")}
-                placeholder="Inserisci numero sequenziale"
-                className="mt-1 h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
-              />
-              {errors.numeroSequenziale && (
-                <p className="mt-1 text-sm text-red-600">{errors.numeroSequenziale.message}</p>
-              )}
-            </div>
-            <div>
-              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
                 Numero Richiesta *
               </label>
               <Input
@@ -238,89 +223,91 @@ export function DataForm({ onSubmit }: DataFormProps) {
                 <p className="mt-1 text-sm text-red-600">{errors.cognome.message}</p>
               )}
             </div>
-            <div>
-              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                Sede *
-              </label>
-              <Select
-                value={sede}
-                onValueChange={(value) => {
-                  setValue("sede", value);
-                  if (value !== "Altro") {
-                    setValue("sedeAltro", "");
-                  }
-                }}
-              >
-                <SelectTrigger className="h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600">
-                  <SelectValue placeholder="Seleziona sede" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="Ragusa">Ragusa</SelectItem>
-                  <SelectItem value="Catania">Catania</SelectItem>
-                  <SelectItem value="Palermo">Palermo</SelectItem>
-                  <SelectItem value="Bari">Bari</SelectItem>
-                  <SelectItem value="Roma">Roma</SelectItem>
-                  <SelectItem value="Altro">Altro</SelectItem>
-                </SelectContent>
-              </Select>
-              {errors.sede && (
-                <p className="mt-1 text-sm text-red-600">{errors.sede.message}</p>
-              )}
-              {sede === "Altro" && (
-                <div className="mt-2">
-                  <Input
-                    {...register("sedeAltro")}
-                    placeholder="Specificare sede"
-                    className="h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
-                  />
-                  {errors.sedeAltro && (
-                    <p className="mt-1 text-sm text-red-600">La sede è obbligatoria</p>
-                  )}
-                </div>
-              )}
-            </div>
-            <div>
-              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                Area *
-              </label>
-              <Select
-                value={area}
-                onValueChange={(value) => {
-                  setValue("area", value);
-                  if (value !== "Altro") {
-                    setValue("areaAltro", "");
-                  }
-                }}
-              >
-                <SelectTrigger className="h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600">
-                  <SelectValue placeholder="Seleziona area" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="Amministrazione">Amministrazione</SelectItem>
-                  <SelectItem value="Direzione">Direzione</SelectItem>
-                  <SelectItem value="Tecnica">Tecnica</SelectItem>
-                  <SelectItem value="Commerciale">Commerciale</SelectItem>
-                  <SelectItem value="Dev">Dev</SelectItem>
-                  <SelectItem value="Laboratorio">Laboratorio</SelectItem>
-                  <SelectItem value="Logistica">Logistica</SelectItem>
-                  <SelectItem value="Altro">Altro</SelectItem>
-                </SelectContent>
-              </Select>
-              {errors.area && (
-                <p className="mt-1 text-sm text-red-600">{errors.area.message}</p>
-              )}
-              {area === "Altro" && (
-                <div className="mt-2">
-                  <Input
-                    {...register("areaAltro")}
-                    placeholder="Specificare area"
-                    className="h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
-                  />
-                  {errors.areaAltro && (
-                    <p className="mt-1 text-sm text-red-600">L'area è obbligatoria</p>
-                  )}
-                </div>
-              )}
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                  Sede *
+                </label>
+                <Select
+                  value={sede}
+                  onValueChange={(value) => {
+                    setValue("sede", value);
+                    if (value !== "Altro") {
+                      setValue("sedeAltro", "");
+                    }
+                  }}
+                >
+                  <SelectTrigger className="h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600">
+                    <SelectValue placeholder="Seleziona sede" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Ragusa">Ragusa</SelectItem>
+                    <SelectItem value="Catania">Catania</SelectItem>
+                    <SelectItem value="Palermo">Palermo</SelectItem>
+                    <SelectItem value="Bari">Bari</SelectItem>
+                    <SelectItem value="Roma">Roma</SelectItem>
+                    <SelectItem value="Altro">Altro</SelectItem>
+                  </SelectContent>
+                </Select>
+                {errors.sede && (
+                  <p className="mt-1 text-sm text-red-600">{errors.sede.message}</p>
+                )}
+                {sede === "Altro" && (
+                  <div className="mt-2">
+                    <Input
+                      {...register("sedeAltro")}
+                      placeholder="Specificare sede"
+                      className="h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
+                    />
+                    {errors.sedeAltro && (
+                      <p className="mt-1 text-sm text-red-600">La sede è obbligatoria</p>
+                    )}
+                  </div>
+                )}
+              </div>
+              <div>
+                <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                  Area *
+                </label>
+                <Select
+                  value={area}
+                  onValueChange={(value) => {
+                    setValue("area", value);
+                    if (value !== "Altro") {
+                      setValue("areaAltro", "");
+                    }
+                  }}
+                >
+                  <SelectTrigger className="h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600">
+                    <SelectValue placeholder="Seleziona area" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Amministrazione">Amministrazione</SelectItem>
+                    <SelectItem value="Direzione">Direzione</SelectItem>
+                    <SelectItem value="Tecnica">Tecnica</SelectItem>
+                    <SelectItem value="Commerciale">Commerciale</SelectItem>
+                    <SelectItem value="Dev">Dev</SelectItem>
+                    <SelectItem value="Laboratorio">Laboratorio</SelectItem>
+                    <SelectItem value="Logistica">Logistica</SelectItem>
+                    <SelectItem value="Altro">Altro</SelectItem>
+                  </SelectContent>
+                </Select>
+                {errors.area && (
+                  <p className="mt-1 text-sm text-red-600">{errors.area.message}</p>
+                )}
+                {area === "Altro" && (
+                  <div className="mt-2">
+                    <Input
+                      {...register("areaAltro")}
+                      placeholder="Specificare area"
+                      className="h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
+                    />
+                    {errors.areaAltro && (
+                      <p className="mt-1 text-sm text-red-600">L'area è obbligatoria</p>
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
             <div className="sm:col-span-2">
               <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
@@ -429,6 +416,24 @@ export function DataForm({ onSubmit }: DataFormProps) {
                     </Select>
                   </div>
 
+                  {/* Dati Riassegnazione sotto Stato */}
+                  {bene.stato === "vecchio" && (
+                    <div className="sm:col-span-2 space-y-4 p-3 bg-yellow-50 dark:bg-yellow-900/30 rounded-lg border border-yellow-200 dark:border-yellow-900/50">
+                      <h4 className="font-medium text-yellow-700 dark:text-yellow-300">Dati Riassegnazione</h4>
+                      <div>
+                        <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                          REF
+                        </label>
+                        <Input
+                          value={bene.refRiassegnazione || ""}
+                          onChange={(e) => updateBene(index, "refRiassegnazione", e.target.value)}
+                          placeholder="Inserisci numero sequenziale"
+                          className="mt-1 h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
+                        />
+                      </div>
+                    </div>
+                  )}
+
                   {/* Campi condizionali per "Nuovo" */}
                   {bene.stato === "nuovo" && (
                     <div className="sm:col-span-2 space-y-4 p-3 bg-green-50 dark:bg-green-900/30 rounded-lg border border-green-200 dark:border-green-900/50">
@@ -515,17 +520,6 @@ export function DataForm({ onSubmit }: DataFormProps) {
                     <div className="grid gap-4 sm:grid-cols-2">
                       <div>
                         <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                          Numero di Telefono
-                        </label>
-                        <Input
-                          value={bene.numeroTelefono || ""}
-                          onChange={(e) => updateBene(index, "numeroTelefono", e.target.value)}
-                          placeholder="Inserisci numero di telefono"
-                          className="mt-1 h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
-                        />
-                      </div>
-                      <div>
-                        <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
                           Operatore
                         </label>
                         <Input
@@ -609,23 +603,6 @@ export function DataForm({ onSubmit }: DataFormProps) {
                           className="mt-1 h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
                         />
                       </div>
-                    </div>
-                  </div>
-                )}
-
-                {bene.stato === "vecchio" && (
-                  <div className="space-y-4 p-3 bg-yellow-50 dark:bg-yellow-900/30 rounded-lg border border-yellow-200 dark:border-yellow-900/50">
-                    <h4 className="font-medium text-yellow-700 dark:text-yellow-300">Dati Riassegnazione</h4>
-                    <div>
-                      <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                        REF
-                      </label>
-                      <Input
-                        value={bene.refRiassegnazione || ""}
-                        onChange={(e) => updateBene(index, "refRiassegnazione", e.target.value)}
-                        placeholder="Inserisci numero sequenziale"
-                        className="mt-1 h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
-                      />
                     </div>
                   </div>
                 )}
