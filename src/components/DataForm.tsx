@@ -21,6 +21,7 @@ export type FormData = {
   beni: Array<{
     categoria: string;
     seriale: string;
+    mt: string;
     modello: string;
     stato: string;
     note?: string;
@@ -54,6 +55,7 @@ export function DataForm({ onSubmit }: { onSubmit: (data: FormData) => void }) {
   const [beni, setBene] = useState<Array<{
     categoria: Category;
     seriale: string;
+    mt: string;
     modello: string;
     stato: "nuovo" | "vecchio";
     note?: string;
@@ -73,6 +75,7 @@ export function DataForm({ onSubmit }: { onSubmit: (data: FormData) => void }) {
     {
       categoria: "Notebook",
       seriale: "",
+      mt: "",
       modello: "",
       stato: "nuovo",
       note: "",
@@ -97,6 +100,7 @@ export function DataForm({ onSubmit }: { onSubmit: (data: FormData) => void }) {
       {
         categoria: "Notebook",
         seriale: "",
+        mt: "",
         modello: "",
         stato: "nuovo",
         note: "",
@@ -160,6 +164,7 @@ export function DataForm({ onSubmit }: { onSubmit: (data: FormData) => void }) {
       {
         categoria: "Notebook",
         seriale: "",
+        mt: "",
         modello: "",
         stato: "nuovo",
         note: "",
@@ -411,6 +416,19 @@ export function DataForm({ onSubmit }: { onSubmit: (data: FormData) => void }) {
                   value={bene.seriale}
                   onChange={(e) =>
                     updateBene(index, "seriale", e.target.value)
+                  }
+                  className="h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor={`mt-${index}`}>M/T</Label>
+                <Input
+                  id={`mt-${index}`}
+                  placeholder="Inserisci M/T"
+                  value={bene.mt}
+                  onChange={(e) =>
+                    updateBene(index, "mt", e.target.value)
                   }
                   className="h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
                 />
