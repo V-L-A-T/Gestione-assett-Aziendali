@@ -279,6 +279,13 @@ const Index = () => {
     
     const tableData: string[][] = [];
     filteredData.forEach(item => {
+      // Validazione della data prima della formattazione
+      const date = new Date(item.data);
+      if (isNaN(date.getTime())) {
+        console.error("Data non valida:", item.data);
+        return;
+      }
+      
       item.beni.forEach(bene => {
         tableData.push([
           item.numeroRichiesta,
@@ -286,7 +293,7 @@ const Index = () => {
           item.sede,
           item.area,
           item.note,
-          format(new Date(item.data), 'PPP', { locale: it }),
+          format(date, 'PPP', { locale: it }),
           bene.categoria,
           bene.modello,
           bene.seriale,
@@ -331,6 +338,13 @@ const Index = () => {
     data: Date | undefined;
   }) => {
     const results = dataList.filter((item) => {
+      // Validazione della data
+      const itemDate = new Date(item.data);
+      if (isNaN(itemDate.getTime())) {
+        console.error("Data non valida nel filtro:", item.data);
+        return false;
+      }
+
       // Cerca se c'è almeno un bene nella richiesta che corrisponde ai criteri
       const matchesBene = item.beni.some(bene => {
         // Crea una stringa con tutti i valori del bene per la ricerca globale
@@ -357,7 +371,7 @@ const Index = () => {
       const matchesNome = nome === "" || item.nome.toLowerCase().includes(nome.toLowerCase());
       
       // Controlla se la data corrisponde
-      const matchesData = data === undefined || item.data === format(data, "yyyy-MM-dd");
+      const matchesData = data === undefined || itemDate.toISOString().split("T")[0] === data.toISOString().split("T")[0];
 
       return matchesBene && matchesNome && matchesData;
     });
@@ -433,16 +447,24 @@ const Index = () => {
               </div>
             ) : (
               <div className="grid gap-6 sm:grid-cols-1 md:grid-cols-2">
-                {filteredData.map((item) => (
-                  <DataCard
-                    key={item.id}
-                    data={{
-                      ...item,
-                      data: new Date(item.data),
-                    }}
-                    onDelete={() => handleDelete(item.id)}
-                  />
-                ))}
+                {filteredData.map((item) => {
+                  // Validazione della data prima di passarla al componente
+                  const date = new Date(item.data);
+                  if (isNaN(date.getTime())) {
+                    console.error("Data non valida:", item.data);
+                    return null;
+                  }
+                  return (
+                    <DataCard
+                      key={item.id}
+                      data={{
+                        ...item,
+                        data: date,
+                      }}
+                      onDelete={() => handleDelete(item.id)}
+                    />
+                  );
+                })}
               </div>
             )}
           </div>
