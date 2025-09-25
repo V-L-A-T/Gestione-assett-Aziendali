@@ -393,7 +393,7 @@ export function DataForm({ onSubmit }: { onSubmit: (data: FormData) => void }) {
                   }
                 >
                   <option value="nuovo">Nuovo</option>
-                  <option value="vecchio">Riassegnato</option>
+                  <option value="vecchio">Ref</option>
                 </select>
               </div>
 
@@ -524,10 +524,10 @@ export function DataForm({ onSubmit }: { onSubmit: (data: FormData) => void }) {
 
               {bene.stato === "vecchio" && (
                 <div className="space-y-2 sm:col-span-2">
-                  <Label htmlFor={`provenienza-${index}`}>Provenienza</Label>
+                  <Label htmlFor={`provenienza-${index}`}>Ref</Label>
                   <Input
                     id={`provenienza-${index}`}
-                    placeholder="Inserisci provenienza"
+                    placeholder="Inserisci riferimento"
                     value={bene.provenienza || ""}
                     onChange={(e) =>
                       updateBene(index, "provenienza", e.target.value)
