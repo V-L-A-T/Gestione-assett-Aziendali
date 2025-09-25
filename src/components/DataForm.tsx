@@ -1,117 +1,93 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Trash2, Plus } from "lucide-react";
-import { z } from "zod";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { format } from "date-fns";
 import { it } from "date-fns/locale";
+import { CalendarIcon, Trash2 } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { motion } from "framer-motion";
 
-const categories = [
+export type FormData = {
+  numeroRichiesta: string;
+  nome: string;
+  sede: string;
+  area: string;
+  note: string;
+  data: Date;
+  beni: Array<{
+    categoria: string;
+    seriale: string;
+    mt: string;
+    modello: string;
+    stato: string;
+    note?: string;
+    imei1?: string;
+    imei2?: string;
+    pin?: string;
+    puk?: string;
+    iccid?: string;
+    nmu?: string;
+    operatore?: string;
+    refRiassegnazione?: string;
+    descrizione?: string;
+    fornitore?: string;
+    numeroFattura?: string;
+    numeroTelefono?: string;
+  }>;
+};
+
+interface DataFormProps {
+  onSubmit: (data: FormData) => void;
+}
+
+const CATEGORIE = [
   "Notebook",
   "Pc Fisso",
   "Monitor",
   "Smartphone",
   "SIM",
   "Accessori",
-  "Altro",
+  "Altro"
 ];
 
-const formSchema = z.object({
-  numeroRichiesta: z.string().min(1, "Il numero di richiesta è obbligatorio"),
-  nome: z.string().min(1, "Il nome è obbligatorio"),
-  cognome: z.string().min(1, "Il cognome è obbligatorio"),
-  sede: z.string().min(1, "La sede è obbligatoria"),
-  sedeAltro: z.string().optional(),
-  area: z.string().min(1, "L'area è obbligatoria"),
-  areaAltro: z.string().optional(),
-  note: z.string().optional(),
-  data: z.date(),
-  beni: z.array(
-    z.object({
-      categoria: z.string().min(1, "La categoria è obbligatoria"),
-      seriale: z.string().min(1, "Il seriale è obbligatorio"),
-      modello: z.string().min(1, "Il modello è obbligatorio"),
-      stato: z.enum(["nuovo", "vecchio"]),
-      ref: z.string().optional(),
-      fornitore: z.string().optional(),
-      numeroFattura: z.string().optional(),
-      note: z.string().optional(),
-      imei1: z.string().optional(),
-      imei2: z.string().optional(),
-      pin: z.string().optional(),
-      puk: z.string().optional(),
-      iccid: z.string().optional(),
-      nmu: z.string().optional(),
-      operatore: z.string().optional(),
-      refRiassegnazione: z.string().optional(),
-      descrizione: z.string().optional(),
-    })
-  ),
-});
-
-export type FormData = z.infer<typeof formSchema>;
-
-interface DataFormProps {
-  onSubmit: (data: FormData) => void;
-}
-
 export function DataForm({ onSubmit }: DataFormProps) {
-  const {
-    register,
-    handleSubmit,
-    reset,
-    formState: { errors },
-    watch,
-    setValue,
-  } = useForm<FormData>({
-    resolver: zodResolver(formSchema),
-    defaultValues: {
-      beni: [
-        {
-          categoria: "",
-          seriale: "",
-          modello: "",
-          stato: "nuovo",
-          ref: "",
-          fornitore: "",
-          numeroFattura: "",
-          note: "",
-          imei1: "",
-          imei2: "",
-          pin: "",
-          puk: "",
-          iccid: "",
-          nmu: "",
-          operatore: "",
-          refRiassegnazione: "",
-          descrizione: "",
-        },
-      ],
-      data: new Date(),
-    },
-  });
-
-  const beni = watch("beni") || [];
-  const sede = watch("sede");
-  const area = watch("area");
-  const data = watch("data");
-
-  const addBene = () => {
-    const newBene: FormData["beni"][0] = {
+  const [numeroRichiesta, setNumeroRichiesta] = useState("");
+  const [nome, setNome] = useState("");
+  const [sede, setSede] = useState("");
+  const [area, setArea] = useState("");
+  const [note, setNote] = useState("");
+  const [data, setData] = useState<Date>(new Date());
+  const [beni, setBene] = useState<Array<{
+    categoria: string;
+    seriale: string;
+    mt: string;
+    modello: string;
+    stato: string;
+    note?: string;
+    imei1?: string;
+    imei2?: string;
+    pin?: string;
+    puk?: string;
+    iccid?: string;
+    nmu?: string;
+    operatore?: string;
+    refRiassegnazione?: string;
+    descrizione?: string;
+    fornitore?: string;
+    numeroFattura?: string;
+    numeroTelefono?: string;
+  }>>([
+    {
       categoria: "",
       seriale: "",
+      mt: "",
       modello: "",
       stato: "nuovo",
-      ref: "",
-      fornitore: "",
-      numeroFattura: "",
       note: "",
       imei1: "",
       imei2: "",
@@ -122,514 +98,481 @@ export function DataForm({ onSubmit }: DataFormProps) {
       operatore: "",
       refRiassegnazione: "",
       descrizione: "",
-    };
-    setValue("beni", [...beni, newBene]);
+      fornitore: "",
+      numeroFattura: "",
+      numeroTelefono: ""
+    }
+  ]);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    onSubmit({
+      numeroRichiesta,
+      nome,
+      sede,
+      area,
+      note,
+      data,
+      beni
+    });
+    // Reset form
+    setNumeroRichiesta("");
+    setNome("");
+    setSede("");
+    setArea("");
+    setNote("");
+    setBene([{
+      categoria: "",
+      seriale: "",
+      mt: "",
+      modello: "",
+      stato: "nuovo",
+      note: "",
+      imei1: "",
+      imei2: "",
+      pin: "",
+      puk: "",
+      iccid: "",
+      nmu: "",
+      operatore: "",
+      refRiassegnazione: "",
+      descrizione: "",
+      fornitore: "",
+      numeroFattura: "",
+      numeroTelefono: ""
+    }]);
+  };
+
+  const addBene = () => {
+    setBene([
+      ...beni,
+      {
+        categoria: "",
+        seriale: "",
+        mt: "",
+        modello: "",
+        stato: "nuovo",
+        note: "",
+        imei1: "",
+        imei2: "",
+        pin: "",
+        puk: "",
+        iccid: "",
+        nmu: "",
+        operatore: "",
+        refRiassegnazione: "",
+        descrizione: "",
+        fornitore: "",
+        numeroFattura: "",
+        numeroTelefono: ""
+      }
+    ]);
   };
 
   const removeBene = (index: number) => {
-    const updated = beni.filter((_, i) => i !== index);
-    setValue("beni", updated);
+    const newBene = [...beni];
+    newBene.splice(index, 1);
+    setBene(newBene);
   };
 
-  const updateBene = <K extends keyof (typeof beni)[0]>(
-    index: number,
-    field: K,
-    value: (typeof beni)[0][K]
-  ) => {
-    const updated = beni.map((bene, i) => (i === index ? { ...bene, [field]: value } : bene));
-    setValue("beni", updated);
-  };
-
-  const onSubmitForm = (data: FormData) => {
-    onSubmit(data);
-    reset({
-      numeroRichiesta: "",
-      nome: "",
-      cognome: "",
-      sede: "",
-      area: "",
-      note: "",
-      data: new Date(),
-      beni: [
-        {
-          categoria: "",
-          seriale: "",
-          modello: "",
-          stato: "nuovo",
-          ref: "",
-          fornitore: "",
-          numeroFattura: "",
-          note: "",
-          imei1: "",
-          imei2: "",
-          pin: "",
-          puk: "",
-          iccid: "",
-          nmu: "",
-          operatore: "",
-          refRiassegnazione: "",
-          descrizione: "",
-        },
-      ],
-    });
+  const updateBene = (index: number, field: string, value: string) => {
+    const newBene = [...beni];
+    // @ts-ignore
+    newBene[index][field] = value;
+    setBene(newBene);
   };
 
   return (
-    <Card className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-md border border-gray-200 dark:border-gray-700 shadow-lg">
-      <CardHeader>
-        <CardTitle className="text-xl font-bold text-brand-700 dark:text-brand-300">
-          📥 Nuova Assegnazione
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        <form onSubmit={handleSubmit(onSubmitForm)} className="space-y-6">
-          {/* Campi principali */}
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                Numero Richiesta *
-              </label>
-              <div className="relative">
-                <Input
-                  {...register("numeroRichiesta", {
-                    onChange: (e) => {
-                      const value = e.target.value.replace(/[^0-9]/g, '');
-                      const year = data ? format(data, "yy") : format(new Date(), "yy");
-                      const paddedValue = value.padStart(4, '0').slice(0, 4);
-                      const fullValue = `${paddedValue}/${year}`;
-                      setValue("numeroRichiesta", fullValue, { shouldValidate: true });
-                    }
-                  })}
-                  placeholder="1234/25"
-                  className="mt-1 h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 pl-3 pr-12 text-center"
-                  type="text"
-                  inputMode="numeric"
-                  pattern="[0-9]*"
-                />
-                <div className="absolute inset-y-0 right-0 flex items-center pointer-events-none">
-                  <span className="text-gray-400 pr-2.5 text-sm">
-                    {data ? format(data, "yy") : format(new Date(), "yy")}
-                  </span>
-                </div>
-              </div>
-              {errors.numeroRichiesta && (
-                <p className="mt-1 text-sm text-red-600">{errors.numeroRichiesta.message}</p>
-              )}
-            </div>
-            <div>
-              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                Nome *
-              </label>
-              <Input
-                {...register("nome")}
-                placeholder="Inserisci nome"
-                className="mt-1 h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
-              />
-              {errors.nome && (
-                <p className="mt-1 text-sm text-red-600">{errors.nome.message}</p>
-              )}
-            </div>
-            <div>
-              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                Cognome *
-              </label>
-              <Input
-                {...register("cognome")}
-                placeholder="Inserisci cognome"
-                className="mt-1 h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
-              />
-              {errors.cognome && (
-                <p className="mt-1 text-sm text-red-600">{errors.cognome.message}</p>
-              )}
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Sede *
-                </label>
-                <Select
-                  value={sede}
-                  onValueChange={(value) => {
-                    setValue("sede", value);
-                    if (value !== "Altro") {
-                      setValue("sedeAltro", "");
-                    }
-                  }}
-                >
-                  <SelectTrigger className="h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600">
-                    <SelectValue placeholder="Seleziona sede" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Ragusa">Ragusa</SelectItem>
-                    <SelectItem value="Catania">Catania</SelectItem>
-                    <SelectItem value="Palermo">Palermo</SelectItem>
-                    <SelectItem value="Bari">Bari</SelectItem>
-                    <SelectItem value="Roma">Roma</SelectItem>
-                    <SelectItem value="Altro">Altro</SelectItem>
-                  </SelectContent>
-                </Select>
-                {errors.sede && (
-                  <p className="mt-1 text-sm text-red-600">{errors.sede.message}</p>
+    <motion.form
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4 }}
+      onSubmit={handleSubmit}
+      className="space-y-6 p-6 bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700"
+    >
+      <h2 className="text-xl font-semibold flex items-center gap-2 mb-4">
+        <span className="h-5 w-5 rounded-full bg-brand-600 flex items-center justify-center text-white text-xs font-bold">1</span>
+        <span className="text-brand-700 dark:text-brand-400 font-bold">Informazioni Richiesta</span>
+      </h2>
+      
+      <div className="grid gap-4 sm:grid-cols-1 md:grid-cols-2">
+        <div>
+          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+            Prot
+          </label>
+          <Input
+            placeholder="Inserisci numero protocollo"
+            value={numeroRichiesta}
+            onChange={(e) => setNumeroRichiesta(e.target.value)}
+            className="mt-1 h-10 bg-white dark:bg-gray-700"
+          />
+        </div>
+        <div>
+          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+            Nome
+          </label>
+          <Input
+            placeholder="Inserisci nome"
+            value={nome}
+            onChange={(e) => setNome(e.target.value)}
+            className="mt-1 h-10 bg-white dark:bg-gray-700"
+          />
+        </div>
+        <div>
+          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+            Sede
+          </label>
+          <Input
+            placeholder="Inserisci sede"
+            value={sede}
+            onChange={(e) => setSede(e.target.value)}
+            className="mt-1 h-10 bg-white dark:bg-gray-700"
+          />
+        </div>
+        <div>
+          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+            Area
+          </label>
+          <Input
+            placeholder="Inserisci area"
+            value={area}
+            onChange={(e) => setArea(e.target.value)}
+            className="mt-1 h-10 bg-white dark:bg-gray-700"
+          />
+        </div>
+        <div className="sm:col-span-1 md:col-span-2">
+          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+            Note
+          </label>
+          <Textarea
+            placeholder="Inserisci eventuali note"
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            className="mt-1 bg-white dark:bg-gray-700"
+            rows={2}
+          />
+        </div>
+        <div>
+          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+            Data
+          </label>
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button
+                variant="outline"
+                className={cn(
+                  "w-full justify-start font-normal h-10",
+                  !data && "text-muted-foreground"
                 )}
-                {sede === "Altro" && (
-                  <div className="mt-2">
-                    <Input
-                      {...register("sedeAltro")}
-                      placeholder="Specificare sede"
-                      className="h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
-                    />
-                    {errors.sedeAltro && (
-                      <p className="mt-1 text-sm text-red-600">La sede è obbligatoria</p>
-                    )}
-                  </div>
-                )}
-              </div>
-              <div>
-                <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Area *
-                </label>
-                <Select
-                  value={area}
-                  onValueChange={(value) => {
-                    setValue("area", value);
-                    if (value !== "Altro") {
-                      setValue("areaAltro", "");
-                    }
-                  }}
-                >
-                  <SelectTrigger className="h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600">
-                    <SelectValue placeholder="Seleziona area" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Amministrazione">Amministrazione</SelectItem>
-                    <SelectItem value="Direzione">Direzione</SelectItem>
-                    <SelectItem value="Tecnica">Tecnica</SelectItem>
-                    <SelectItem value="Commerciale">Commerciale</SelectItem>
-                    <SelectItem value="Dev">Dev</SelectItem>
-                    <SelectItem value="Laboratorio">Laboratorio</SelectItem>
-                    <SelectItem value="Logistica">Logistica</SelectItem>
-                    <SelectItem value="Altro">Altro</SelectItem>
-                  </SelectContent>
-                </Select>
-                {errors.area && (
-                  <p className="mt-1 text-sm text-red-600">{errors.area.message}</p>
-                )}
-                {area === "Altro" && (
-                  <div className="mt-2">
-                    <Input
-                      {...register("areaAltro")}
-                      placeholder="Specificare area"
-                      className="h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
-                    />
-                    {errors.areaAltro && (
-                      <p className="mt-1 text-sm text-red-600">L'area è obbligatoria</p>
-                    )}
-                  </div>
-                )}
-              </div>
-            </div>
-            <div className="sm:col-span-2">
-              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                Data *
-              </label>
-              <Input
-                type="date"
-                {...register("data", { valueAsDate: true })}
-                className="mt-1 h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
-              />
-              {errors.data && (
-                <p className="mt-1 text-sm text-red-600">La data è obbligatoria</p>
-              )}
-            </div>
-            <div className="sm:col-span-2">
-              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                Note
-              </label>
-              <Textarea
-                {...register("note")}
-                placeholder="Eventuali note aggiuntive"
-                className="mt-1 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
-              />
-            </div>
-          </div>
-
-          {/* Elenco beni */}
-          <div className="space-y-6">
-            <h3 className="text-lg font-semibold text-gray-800 dark:text-white flex items-center gap-2">
-              📦 Beni Assegnati
-            </h3>
-            {beni.map((bene, index) => (
-              <div
-                key={index}
-                className="p-4 border rounded-lg space-y-4 bg-gray-50/50 dark:bg-gray-700/30 border-gray-200 dark:border-gray-600"
               >
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div>
-                    <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                      Categoria *
-                    </label>
-                    <Select
-                      value={bene.categoria}
-                      onValueChange={(value) => updateBene(index, "categoria", value)}
-                    >
-                      <SelectTrigger className="h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600">
-                        <SelectValue placeholder="Seleziona categoria" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {categories.map((cat) => (
-                          <SelectItem key={cat} value={cat}>
-                            {cat}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                      Modello *
-                    </label>
-                    <Input
-                      value={bene.modello}
-                      onChange={(e) => updateBene(index, "modello", e.target.value)}
-                      placeholder="Inserisci modello"
-                      className="mt-1 h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                      Seriale *
-                    </label>
-                    <Input
-                      value={bene.seriale}
-                      onChange={(e) => updateBene(index, "seriale", e.target.value)}
-                      placeholder="Inserisci seriale"
-                      className="mt-1 h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                      M/T
-                    </label>
-                    <Input
-                      value={bene.ref || ""}
-                      onChange={(e) => updateBene(index, "ref", e.target.value)}
-                      placeholder="Inserisci riferimento"
-                      className="mt-1 h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                      Stato *
-                    </label>
-                    <Select
-                      value={bene.stato}
-                      onValueChange={(value) => updateBene(index, "stato", value as "nuovo" | "vecchio")}
-                    >
-                      <SelectTrigger className="h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600">
-                        <SelectValue placeholder="Seleziona stato" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="nuovo">Nuovo</SelectItem>
-                        <SelectItem value="vecchio">REF</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
+                <CalendarIcon className="mr-2 h-4 w-4" />
+                {data ? format(data, "PPP", { locale: it }) : "Seleziona data"}
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-auto p-0" align="start">
+              <Calendar
+                mode="single"
+                selected={data}
+                onSelect={(selectedDate) => selectedDate && setData(selectedDate)}
+                locale={it}
+                initialFocus
+              />
+            </PopoverContent>
+          </Popover>
+        </div>
+      </div>
 
-                  {/* Dati Riassegnazione sotto Stato */}
-                  {bene.stato === "vecchio" && (
-                    <div className="sm:col-span-2 space-y-4 p-3 bg-yellow-50 dark:bg-yellow-900/30 rounded-lg border border-yellow-200 dark:border-yellow-900/50">
-                      <h4 className="font-medium text-yellow-700 dark:text-yellow-300">Dati Riassegnazione</h4>
-                      <div>
-                        <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                          REF
-                        </label>
-                        <Input
-                          value={bene.refRiassegnazione || ""}
-                          onChange={(e) => updateBene(index, "refRiassegnazione", e.target.value)}
-                          placeholder="Inserisci numero sequenziale"
-                          className="mt-1 h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
-                        />
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Campi condizionali per "Nuovo" */}
-                  {bene.stato === "nuovo" && (
-                    <div className="sm:col-span-2 space-y-4 p-3 bg-green-50 dark:bg-green-900/30 rounded-lg border border-green-200 dark:border-green-900/50">
-                      <h4 className="font-medium text-green-700 dark:text-green-300">Dati Fornitura</h4>
-                      <div className="grid gap-4 sm:grid-cols-2">
-                        <div>
-                          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                            Fornitore
-                          </label>
-                          <Input
-                            value={bene.fornitore || ""}
-                            onChange={(e) => updateBene(index, "fornitore", e.target.value)}
-                            placeholder="Inserisci fornitore"
-                            className="mt-1 h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
-                          />
-                        </div>
-                        <div>
-                          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                            N° Fattura
-                          </label>
-                          <Input
-                            value={bene.numeroFattura || ""}
-                            onChange={(e) => updateBene(index, "numeroFattura", e.target.value)}
-                            placeholder="Inserisci numero fattura"
-                            className="mt-1 h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Note bene */}
-                  <div className="sm:col-span-2">
-                    <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                      Note
-                    </label>
-                    <Textarea
-                      value={bene.note || ""}
-                      onChange={(e) => updateBene(index, "note", e.target.value)}
-                      placeholder="Note aggiuntive per questo bene"
-                      className="mt-1 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
-                    />
-                  </div>
-                </div>
-
-                {/* Sezione dettagli per categoria */}
-                {bene.categoria === "Smartphone" && (
-                  <div className="space-y-4 p-3 bg-blue-50 dark:bg-blue-900/30 rounded-lg border border-blue-200 dark:border-blue-900/50">
-                    <h4 className="font-medium text-blue-700 dark:text-blue-300 flex items-center gap-2">
-                      📱 Dati Smartphone
-                    </h4>
-                    <div className="grid gap-4 sm:grid-cols-2">
-                      <div>
-                        <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                          IMEI 1
-                        </label>
-                        <Input
-                          value={bene.imei1 || ""}
-                          onChange={(e) => updateBene(index, "imei1", e.target.value)}
-                          placeholder="Inserisci IMEI 1"
-                          className="mt-1 h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
-                        />
-                      </div>
-                      <div>
-                        <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                          IMEI 2
-                        </label>
-                        <Input
-                          value={bene.imei2 || ""}
-                          onChange={(e) => updateBene(index, "imei2", e.target.value)}
-                          placeholder="Inserisci IMEI 2"
-                          className="mt-1 h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {bene.categoria === "SIM" && (
-                  <div className="space-y-4 p-3 bg-purple-50 dark:bg-purple-900/30 rounded-lg border border-purple-200 dark:border-purple-900/50">
-                    <h4 className="font-medium text-purple-700 dark:text-purple-300 flex items-center gap-2">
-                      📶 Dati SIM
-                    </h4>
-                    <div className="grid gap-4 sm:grid-cols-2">
-                      <div>
-                        <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                          Operatore
-                        </label>
-                        <Input
-                          value={bene.operatore || ""}
-                          onChange={(e) => updateBene(index, "operatore", e.target.value)}
-                          placeholder="Inserisci operatore"
-                          className="mt-1 h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
-                        />
-                      </div>
-                      <div>
-                        <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                          PIN
-                        </label>
-                        <Input
-                          value={bene.pin || ""}
-                          onChange={(e) => updateBene(index, "pin", e.target.value)}
-                          placeholder="Inserisci PIN"
-                          className="mt-1 h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
-                        />
-                      </div>
-                      <div>
-                        <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                          PUK
-                        </label>
-                        <Input
-                          value={bene.puk || ""}
-                          onChange={(e) => updateBene(index, "puk", e.target.value)}
-                          placeholder="Inserisci PUK"
-                          className="mt-1 h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
-                        />
-                      </div>
-                      <div>
-                        <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                          ICCID
-                        </label>
-                        <Input
-                          value={bene.iccid || ""}
-                          onChange={(e) => updateBene(index, "iccid", e.target.value)}
-                          placeholder="Inserisci ICCID"
-                          className="mt-1 h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
-                        />
-                      </div>
-                      <div>
-                        <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                          NMU
-                        </label>
-                        <Input
-                          value={bene.nmu || ""}
-                          onChange={(e) => updateBene(index, "nmu", e.target.value)}
-                          placeholder="Inserisci NMU"
-                          className="mt-1 h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                <div className="flex justify-end">
-                  <Button
-                    type="button"
-                    variant="destructive"
-                    size="sm"
-                    onClick={() => removeBene(index)}
-                    className="flex items-center gap-1"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                    Rimuovi Bene
-                  </Button>
-                </div>
+      <div className="border-t pt-6">
+        <div className="flex items-center gap-2 mb-4">
+          <span className="h-5 w-5 rounded-full bg-brand-600 flex items-center justify-center text-white text-xs font-bold">2</span>
+          <h2 className="text-xl font-semibold text-brand-700 dark:text-brand-400">Beni Assegnati</h2>
+        </div>
+        
+        {beni.map((bene, index) => (
+          <motion.div
+            key={index}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.2 }}
+            className="space-y-4 p-4 bg-gray-50 dark:bg-gray-700/50 rounded-lg border border-gray-200 dark:border-gray-600 mb-4"
+          >
+            <div className="flex justify-between items-center">
+              <h3 className="font-medium text-gray-700 dark:text-gray-300">
+                Bene {index + 1}
+              </h3>
+              {beni.length > 1 && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => removeBene(index)}
+                  className="text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/30"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              )}
+            </div>
+            
+            <div className="grid gap-4 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+              <div>
+                <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                  Categoria
+                </label>
+                <select
+                  className="w-full p-2 border rounded-md bg-white dark:bg-gray-700 text-sm h-10 mt-1"
+                  value={bene.categoria}
+                  onChange={(e) => updateBene(index, "categoria", e.target.value)}
+                >
+                  <option value="">Seleziona categoria</option>
+                  {CATEGORIE.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat}
+                    </option>
+                  ))}
+                </select>
               </div>
-            ))}
-          </div>
+              
+              <div>
+                <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                  Seriale
+                </label>
+                <Input
+                  placeholder="Inserisci seriale"
+                  value={bene.seriale}
+                  onChange={(e) => updateBene(index, "seriale", e.target.value)}
+                  className="mt-1 h-10 bg-white dark:bg-gray-700"
+                />
+              </div>
+              
+              <div>
+                <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                  M/T
+                </label>
+                <Input
+                  placeholder="Inserisci M/T"
+                  value={bene.mt}
+                  onChange={(e) => updateBene(index, "mt", e.target.value)}
+                  className="mt-1 h-10 bg-white dark:bg-gray-700"
+                />
+              </div>
+              
+              <div>
+                <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                  Modello
+                </label>
+                <Input
+                  placeholder="Inserisci modello"
+                  value={bene.modello}
+                  onChange={(e) => updateBene(index, "modello", e.target.value)}
+                  className="mt-1 h-10 bg-white dark:bg-gray-700"
+                />
+              </div>
+              
+              <div>
+                <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                  Stato
+                </label>
+                <select
+                  className="w-full p-2 border rounded-md bg-white dark:bg-gray-700 text-sm h-10 mt-1"
+                  value={bene.stato}
+                  onChange={(e) => updateBene(index, "stato", e.target.value)}
+                >
+                  <option value="nuovo">Nuovo</option>
+                  <option value="vecchio">Riassegnato</option>
+                </select>
+              </div>
+              
+              {bene.stato === "nuovo" && (
+                <>
+                  <div>
+                    <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                      Fornitore
+                    </label>
+                    <Input
+                      placeholder="Inserisci fornitore"
+                      value={bene.fornitore || ""}
+                      onChange={(e) => updateBene(index, "fornitore", e.target.value)}
+                      className="mt-1 h-10 bg-white dark:bg-gray-700"
+                    />
+                  </div>
+                  
+                  <div>
+                    <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                      N° Fattura
+                    </label>
+                    <Input
+                      placeholder="Inserisci numero fattura"
+                      value={bene.numeroFattura || ""}
+                      onChange={(e) => updateBene(index, "numeroFattura", e.target.value)}
+                      className="mt-1 h-10 bg-white dark:bg-gray-700"
+                    />
+                  </div>
+                </>
+              )}
+              
+              {bene.categoria === "SIM" && (
+                <>
+                  <div>
+                    <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                      Numero di Telefono
+                    </label>
+                    <Input
+                      placeholder="Inserisci numero di telefono"
+                      value={bene.numeroTelefono || ""}
+                      onChange={(e) => updateBene(index, "numeroTelefono", e.target.value)}
+                      className="mt-1 h-10 bg-white dark:bg-gray-700"
+                    />
+                  </div>
+                  
+                  <div>
+                    <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                      Operatore
+                    </label>
+                    <Input
+                      placeholder="Inserisci operatore"
+                      value={bene.operatore || ""}
+                      onChange={(e) => updateBene(index, "operatore", e.target.value)}
+                      className="mt-1 h-10 bg-white dark:bg-gray-700"
+                    />
+                  </div>
+                  
+                  <div>
+                    <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                      PIN
+                    </label>
+                    <Input
+                      placeholder="Inserisci PIN"
+                      value={bene.pin || ""}
+                      onChange={(e) => updateBene(index, "pin", e.target.value)}
+                      className="mt-1 h-10 bg-white dark:bg-gray-700"
+                    />
+                  </div>
+                  
+                  <div>
+                    <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                      PUK
+                    </label>
+                    <Input
+                      placeholder="Inserisci PUK"
+                      value={bene.puk || ""}
+                      onChange={(e) => updateBene(index, "puk", e.target.value)}
+                      className="mt-1 h-10 bg-white dark:bg-gray-700"
+                    />
+                  </div>
+                  
+                  <div>
+                    <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                      ICCID
+                    </label>
+                    <Input
+                      placeholder="Inserisci ICCID"
+                      value={bene.iccid || ""}
+                      onChange={(e) => updateBene(index, "iccid", e.target.value)}
+                      className="mt-1 h-10 bg-white dark:bg-gray-700"
+                    />
+                  </div>
+                  
+                  <div>
+                    <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                      NMU
+                    </label>
+                    <Input
+                      placeholder="Inserisci NMU"
+                      value={bene.nmu || ""}
+                      onChange={(e) => updateBene(index, "nmu", e.target.value)}
+                      className="mt-1 h-10 bg-white dark:bg-gray-700"
+                    />
+                  </div>
+                </>
+              )}
+              
+              {bene.categoria === "Smartphone" && (
+                <div>
+                  <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                    IMEI 1
+                  </label>
+                  <Input
+                    placeholder="Inserisci IMEI 1"
+                    value={bene.imei1 || ""}
+                    onChange={(e) => updateBene(index, "imei1", e.target.value)}
+                    className="mt-1 h-10 bg-white dark:bg-gray-700"
+                  />
+                </div>
+              )}
+              
+              {bene.categoria === "Smartphone" && (
+                <div>
+                  <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                    IMEI 2
+                  </label>
+                  <Input
+                    placeholder="Inserisci IMEI 2"
+                    value={bene.imei2 || ""}
+                    onChange={(e) => updateBene(index, "imei2", e.target.value)}
+                    className="mt-1 h-10 bg-white dark:bg-gray-700"
+                  />
+                </div>
+              )}
+              
+              {bene.stato === "vecchio" && (
+                <div>
+                  <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                    Provenienza (REF)
+                  </label>
+                  <Input
+                    placeholder="Inserisci provenienza"
+                    value={bene.refRiassegnazione || ""}
+                    onChange={(e) => updateBene(index, "refRiassegnazione", e.target.value)}
+                    className="mt-1 h-10 bg-white dark:bg-gray-700"
+                  />
+                </div>
+              )}
+              
+              <div className="md:col-span-2 lg:col-span-3">
+                <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                  Descrizione
+                </label>
+                <Textarea
+                  placeholder="Inserisci descrizione"
+                  value={bene.descrizione || ""}
+                  onChange={(e) => updateBene(index, "descrizione", e.target.value)}
+                  className="mt-1 bg-white dark:bg-gray-700"
+                  rows={2}
+                />
+              </div>
+              
+              <div className="md:col-span-2 lg:col-span-3">
+                <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                  Note
+                </label>
+                <Textarea
+                  placeholder="Inserisci eventuali note"
+                  value={bene.note || ""}
+                  onChange={(e) => updateBene(index, "note", e.target.value)}
+                  className="mt-1 bg-white dark:bg-gray-700"
+                  rows={2}
+                />
+              </div>
+            </div>
+          </motion.div>
+        ))}
+        
+        <Button
+          type="button"
+          variant="outline"
+          onClick={addBene}
+          className="w-full border-dashed border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200"
+        >
+          + Aggiungi Altro Bene
+        </Button>
+      </div>
 
-          <Button
-            type="button"
-            onClick={addBene}
-            variant="outline"
-            className="w-full sm:w-auto flex items-center gap-2 bg-blue-50 hover:bg-blue-100 text-blue-700 dark:text-blue-300 font-semibold"
-          >
-            <Plus className="h-4 w-4" />
-            Aggiungi Altro Bene
-          </Button>
-
-          <Button
-            type="submit"
-            className="w-full bg-gradient-to-r from-brand-600 to-brand-700 hover:from-brand-700 hover:to-brand-800 text-white font-semibold py-2 px-6 rounded-lg shadow"
-          >
-            ✅ Salva Assegnazione
-          </Button>
-        </form>
-      </CardContent>
-    </Card>
+      <Button
+        type="submit"
+        className="w-full bg-gradient-to-r from-brand-600 to-brand-700 hover:from-brand-700 hover:to-brand-800 text-white font-semibold py-2 px-4 rounded-lg shadow"
+      >
+        ✅ Salva Assegnazione
+      </Button>
+    </motion.form>
   );
 }
