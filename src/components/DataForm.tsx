@@ -462,6 +462,19 @@ export function DataForm({ onSubmit }: DataFormProps) {
               
               <div>
                 <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                  Descrizione
+                </label>
+                <Textarea
+                  placeholder="Inserisci descrizione"
+                  value={bene.descrizione || ""}
+                  onChange={(e) => updateBene(index, "descrizione", e.target.value)}
+                  className="mt-1 bg-white dark:bg-gray-700"
+                  rows={2}
+                />
+              </div>
+              
+              <div>
+                <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
                   Stato
                 </label>
                 <select
@@ -619,19 +632,6 @@ export function DataForm({ onSubmit }: DataFormProps) {
                   />
                 </div>
               )}
-              
-              <div className="md:col-span-2 lg:col-span-3">
-                <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Descrizione
-                </label>
-                <Textarea
-                  placeholder="Inserisci descrizione"
-                  value={bene.descrizione || ""}
-                  onChange={(e) => updateBene(index, "descrizione", e.target.value)}
-                  className="mt-1 bg-white dark:bg-gray-700"
-                  rows={2}
-                />
-              </div>
               
               <div className="md:col-span-2 lg:col-span-3">
                 <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
