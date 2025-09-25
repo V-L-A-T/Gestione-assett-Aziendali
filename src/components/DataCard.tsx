@@ -7,6 +7,7 @@ import { format } from "date-fns";
 import { it } from "date-fns/locale";
 import { motion } from "framer-motion";
 import { useState } from "react";
+import { generateAssignmentPDF, generateReturnPDF } from "@/components/AssignmentPDF";
 
 interface DataCardProps {
   data: {
@@ -45,6 +46,50 @@ export function DataCard({ data, onDelete }: DataCardProps) {
 
   const toggleExpand = () => {
     setIsExpanded(!isExpanded);
+  };
+
+  const handleGenerateAssignmentPDF = () => {
+    generateAssignmentPDF({
+      beni: data.beni.map(bene => ({
+        categoria: bene.categoria,
+        modello: bene.modello,
+        seriale: bene.seriale,
+        numeroTelefono: bene.numeroTelefono,
+        imei: bene.imei || undefined,
+        descrizione: bene.descrizione || undefined,
+        note: bene.note || undefined,
+        operatore: bene.operatore || undefined,
+        pin: bene.pin || undefined,
+        puk: bene.puk || undefined,
+        iccid: bene.iccid || undefined,
+        nmu: bene.nmu || undefined,
+      })),
+      nome: data.nome,
+      data: new Date(data.data),
+      numeroRichiesta: data.numeroRichiesta
+    });
+  };
+
+  const handleGenerateReturnPDF = () => {
+    generateReturnPDF({
+      beni: data.beni.map(bene => ({
+        categoria: bene.categoria,
+        modello: bene.modello,
+        seriale: bene.seriale,
+        numeroTelefono: bene.numeroTelefono,
+        imei: bene.imei || undefined,
+        descrizione: bene.descrizione || undefined,
+        note: bene.note || undefined,
+        operatore: bene.operatore || undefined,
+        pin: bene.pin || undefined,
+        puk: bene.puk || undefined,
+        iccid: bene.iccid || undefined,
+        nmu: bene.nmu || undefined,
+      })),
+      nome: data.nome,
+      data: new Date(data.data),
+      numeroRichiesta: data.numeroRichiesta
+    });
   };
 
   return (
@@ -296,7 +341,7 @@ export function DataCard({ data, onDelete }: DataCardProps) {
             className="text-blue-600 hover:text-blue-800 hover:bg-blue-50 w-full border-blue-200 dark:border-blue-900"
             onClick={(e) => {
               e.stopPropagation();
-              // PDF generation logic would go here
+              handleGenerateAssignmentPDF();
             }}
           >
             <Printer className="h-4 w-4 mr-2" />
@@ -308,7 +353,7 @@ export function DataCard({ data, onDelete }: DataCardProps) {
             className="text-green-600 hover:text-green-800 hover:bg-green-50 w-full border-green-200 dark:border-green-900"
             onClick={(e) => {
               e.stopPropagation();
-              // PDF generation logic would go here
+              handleGenerateReturnPDF();
             }}
           >
             <Printer className="h-4 w-4 mr-2" />
