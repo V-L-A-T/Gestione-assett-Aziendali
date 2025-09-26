@@ -26,14 +26,13 @@ interface DataCardProps {
       stato: string;
       note?: string;
       numeroTelefono?: string;
-      imei1?: string;
-      imei2?: string;
+      imei?: string;
       pin?: string;
       puk?: string;
       iccid?: string;
       nmu?: string;
       operatore?: string;
-      refRiassegnazione?: string;
+      provenienza?: string;
       descrizione?: string;
       fornitore?: string;
       numeroFattura?: string;
@@ -56,7 +55,7 @@ export function DataCard({ data, onDelete }: DataCardProps) {
         modello: bene.modello,
         seriale: bene.seriale,
         numeroTelefono: bene.numeroTelefono,
-        imei: bene.imei1 || undefined,
+        imei: bene.imei || undefined,
         descrizione: bene.descrizione || undefined,
         note: bene.note || undefined,
         operatore: bene.operatore || undefined,
@@ -78,7 +77,7 @@ export function DataCard({ data, onDelete }: DataCardProps) {
         modello: bene.modello,
         seriale: bene.seriale,
         numeroTelefono: bene.numeroTelefono,
-        imei: bene.imei1 || undefined,
+        imei: bene.imei || undefined,
         descrizione: bene.descrizione || undefined,
         note: bene.note || undefined,
         operatore: bene.operatore || undefined,
@@ -175,7 +174,7 @@ export function DataCard({ data, onDelete }: DataCardProps) {
                         ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
                         : "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
                     }`}>
-                      {bene.stato === "nuovo" ? "Nuovo" : "REF"}
+                      {bene.stato === "nuovo" ? "Nuovo" : "Riassegnato"}
                     </span>
                   </p>
                 </div>
@@ -227,7 +226,7 @@ export function DataCard({ data, onDelete }: DataCardProps) {
                         ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
                         : "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
                     }`}>
-                      {bene.stato === "nuovo" ? "Nuovo" : "REF"}
+                      {bene.stato === "nuovo" ? "Nuovo" : "Riassegnato"}
                     </span>
                   </p>
                   {bene.stato === "nuovo" && (bene.fornitore || bene.numeroFattura) && (
@@ -297,25 +296,12 @@ export function DataCard({ data, onDelete }: DataCardProps) {
                       )}
                     </div>
                   )}
-                  {bene.categoria === "Smartphone" && (bene.imei1 || bene.imei2) && (
-                    <div className="space-y-2 p-3 bg-blue-50 dark:bg-blue-900/30 rounded-lg border border-blue-100 dark:border-blue-900/50">
-                      <h5 className="font-medium text-blue-700 dark:text-blue-300 flex items-center gap-2">
-                        <Fingerprint className="h-4 w-4 text-blue-500" />
-                        Dati IMEI
-                      </h5>
-                      {bene.imei1 && (
-                        <p className="flex items-center gap-2 text-sm">
-                          <span className="font-medium text-blue-700 dark:text-blue-300">IMEI 1:</span>
-                          <span className="text-gray-800 dark:text-gray-200">{bene.imei1}</span>
-                        </p>
-                      )}
-                      {bene.imei2 && (
-                        <p className="flex items-center gap-2 text-sm">
-                          <span className="font-medium text-blue-700 dark:text-blue-300">IMEI 2:</span>
-                          <span className="text-gray-800 dark:text-gray-200">{bene.imei2}</span>
-                        </p>
-                      )}
-                    </div>
+                  {bene.categoria === "Smartphone" && bene.imei && (
+                    <p className="flex items-center gap-2 text-sm bg-blue-50 dark:bg-blue-900/30 p-2 rounded">
+                      <Fingerprint className="h-4 w-4 text-blue-500" />
+                      <span className="font-medium text-blue-700 dark:text-blue-300">IMEI:</span>
+                      <span className="text-gray-800 dark:text-gray-200">{bene.imei}</span>
+                    </p>
                   )}
                   {bene.note && (
                     <p className="flex items-center gap-2 text-sm bg-blue-50 dark:bg-blue-900/30 p-2 rounded">
@@ -324,10 +310,10 @@ export function DataCard({ data, onDelete }: DataCardProps) {
                       <span className="text-gray-800 dark:text-gray-200">{bene.note}</span>
                     </p>
                   )}
-                  {bene.stato === "vecchio" && bene.refRiassegnazione && (
+                  {bene.stato === "vecchio" && bene.provenienza && (
                     <p className="flex items-center gap-2 text-sm bg-yellow-50 dark:bg-yellow-900/30 p-2 rounded">
-                      <span className="font-medium text-yellow-700 dark:text-yellow-300">REF:</span>
-                      <span className="text-gray-800 dark:text-gray-200">{bene.refRiassegnazione}</span>
+                      <span className="font-medium text-yellow-700 dark:text-yellow-300">Provenienza:</span>
+                      <span className="text-gray-800 dark:text-gray-200">{bene.provenienza}</span>
                     </p>
                   )}
                 </div>
