@@ -8,6 +8,7 @@ import { motion } from "framer-motion";
 import { SearchForm } from "@/components/SearchForm";
 import { format } from "date-fns";
 import { it } from "date-fns/locale";
+import { SettingsLink } from "@/components/SettingsLink";
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 
@@ -386,8 +387,16 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 transition-colors duration-200">
-      <header className="fixed top-0 left-0 right-0 p-4 z-50 flex justify-end items-center bg-white/80 dark:bg-gray-900/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-800">
-        <ThemeToggle />
+      <header className="fixed top-0 left-0 right-0 p-4 z-50 flex justify-between items-center bg-white/80 dark:bg-gray-900/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-800">
+        <div className="flex items-center gap-4">
+          <h1 className="text-xl font-bold text-brand-700 dark:text-brand-400">
+            Gestione Assegnazione Aziendale
+          </h1>
+        </div>
+        <div className="flex items-center gap-4">
+          <SettingsLink />
+          <ThemeToggle />
+        </div>
       </header>
       <main className="container mx-auto px-4 pt-16 pb-12">
         <motion.div

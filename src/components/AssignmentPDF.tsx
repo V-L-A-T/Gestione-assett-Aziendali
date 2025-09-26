@@ -3,6 +3,41 @@ import autoTable from "jspdf-autotable";
 import { format } from "date-fns";
 import { it } from "date-fns/locale";
 
+// Funzione per ottenere il testo personalizzato o quello di default
+const getAssignmentText = (): string => {
+  const savedText = localStorage.getItem('pdfAssignmentText');
+  return savedText || `Con la presente Le vengono assegnati i seguenti beni:
+
+I beni le vengono consegnati alle seguenti condizioni:
+
+a. l’uso si intende autorizzato per tutta la durata del rapporto di lavoro;
+b. il bene sopra descritto deve servire esclusivamente per adempiere le mansioni lavorative assegnate
+c. il dipendente si obbliga a conservare e a custodire il bene in oggetto con cura e massima
+   diligenza, ed a non cedere neppure temporaneamente l’uso del bene sopra individuato a terzi, né a titolo gratuito, né a
+   titolo oneroso, e di restituire lo stesso entro il termine di cui alla lett. a), nello stato attuale,
+   salvo il normale deterioramento d’uso;
+d. sono a carico della società gli oneri di riparazione e le spese derivanti dall’utilizzo del suddetto
+   bene
+e. Il bene assegnato è, e resterà, di esclusiva proprietà della società; la lettura ed approvazione
+   del presente documento, dunque, rappresenta la rinuncia a qualsiasi tipo di rivalsa sul bene stesso;
+f. Tutto il traffico sviluppato di qualsiasi natura (SMS, voce, internet, ecc…) verso qualsiasi
+   direttrice/destinazione è integralmente sotto la responsabilità dell’assegnatario che, accettando
+   la presente, si assume tutte le responsabilità derivanti dall’utilizzo dei servizi connessi.`;
+};
+
+const getReturnText = (): string => {
+  const savedText = localStorage.getItem('pdfReturnText');
+  return savedText || `Con la presente Le confermiamo la restituzione dei seguenti beni:
+
+Il dipendente dichiara di restituire i beni aziendali alle seguenti condizioni:
+
+a. i beni sono restituiti entro la fine del rapporto di lavoro;
+b. i beni sono restituiti in buone condizioni, salvo il normale deterioramento d'uso;
+c. il dipendente dichiara di aver restituito tutti i beni aziendali assegnati;
+d. la società prende atto della restituzione dei beni sopra indicati;
+e. con la presente restituzione, si intende estinto ogni diritto o pretesa relativamente ai beni restituiti.`;
+};
+
 export const generateAssignmentPDF = (data: {
   beni: Array<{
     categoria: string;
@@ -48,12 +83,32 @@ export const generateAssignmentPDF = (data: {
   doc.setFont("helvetica", "normal");
   doc.setFontSize(11);
   
-  // Testo iniziale
-  doc.text("Con la presente Le vengono assegnati i seguenti beni:", margin, y);
-  y += 10;
+  // Testo personalizzato
+  const assignmentText = getAssignmentText();
+  const lines = assignmentText.split('\n');
+  
+  lines.forEach((line) => {
+    if (y > 270) {
+      doc.addPage();
+      y = 30;
+    }
+    
+    if (line.trim() === '') {
+      y += 4;
+    } else {
+      doc.text(line, margin, y);
+      y += 8;
+    }
+  });
 
-  // Elenco dei beni con etichette
+  // Elenco dei beni
   data.beni.forEach((bene, index) => {
+    // Controlla se serve una nuova pagina
+    if (y > 270) {
+      doc.addPage();
+      y = 30;
+    }
+
     // Categoria
     const categoriaText = `• Categoria: ${bene.categoria}`;
     doc.setFont("helvetica", "bold");
@@ -143,48 +198,6 @@ export const generateAssignmentPDF = (data: {
     }
 
     y += 2;
-  });
-
-  y += 5;
-  
-  // Condizioni
-  const conditions = [
-    "I beni le vengono consegnati alle seguenti condizioni:",
-    "",
-    "a. l’uso si intende autorizzato per tutta la durata del rapporto di lavoro;",
-    "b. il bene sopra descritto deve servire esclusivamente per adempiere le mansioni lavorative assegnate",
-    "c. il dipendente si obbliga a conservare e a custodire il bene in oggetto con cura e massima",
-    "   diligenza, ed a non destinarlo ad altri usi che non siano quelli sopra previsti, a non cedere",
-    "   neppure temporaneamente l’uso del bene sopra individuato a terzi, né a titolo gratuito, né a",
-    "   titolo oneroso, e di restituire lo stesso entro il termine di cui alla lett. a), nello stato attuale,",
-    "   salvo il normale deterioramento d’uso;",
-    "d. sono a carico della società gli oneri di riparazione e le spese derivanti dall’utilizzo del suddetto",
-    "   bene",
-    "e. Il bene assegnato è, e resterà, di esclusiva proprietà della società; la lettura ed approvazione",
-    "   del presente documento, dunque, rappresenta la rinuncia a qualsiasi tipo di rivalsa sul bene stesso;",
-    "f. Tutto il traffico sviluppato di qualsiasi natura (SMS, voce, internet, ecc…) verso qualsiasi",
-    "   direttrice/destinazione è integralmente sotto la responsabilità dell’assegnatario che, accettando",
-    "   la presente, si assume tutte le responsabilità derivanti dall’utilizzo dei servizi connessi."
-  ];
-
-  conditions.forEach((line) => {
-    if (y > 270) {
-      doc.addPage();
-      y = 30;
-    }
-    
-    if (line.startsWith("a.") || line.startsWith("b.") || line.startsWith("c.") || 
-        line.startsWith("d.") || line.startsWith("e.") || line.startsWith("f.")) {
-      doc.setFont("helvetica", "normal");
-      doc.text(line, margin, y);
-    } else if (line === "") {
-      y += 4;
-      return;
-    } else {
-      doc.setFont("helvetica", "normal");
-      doc.text(line, margin, y);
-    }
-    y += 8;
   });
 
   // Data
@@ -242,12 +255,32 @@ export const generateReturnPDF = (data: {
   doc.setFont("helvetica", "normal");
   doc.setFontSize(11);
   
-  // Testo iniziale
-  doc.text("Con la presente Le confermiamo la restituzione dei seguenti beni:", margin, y);
-  y += 10;
+  // Testo personalizzato
+  const returnText = getReturnText();
+  const lines = returnText.split('\n');
+  
+  lines.forEach((line) => {
+    if (y > 270) {
+      doc.addPage();
+      y = 30;
+    }
+    
+    if (line.trim() === '') {
+      y += 4;
+    } else {
+      doc.text(line, margin, y);
+      y += 8;
+    }
+  });
 
-  // Elenco dei beni con etichette
+  // Elenco dei beni
   data.beni.forEach((bene, index) => {
+    // Controlla se serve una nuova pagina
+    if (y > 270) {
+      doc.addPage();
+      y = 30;
+    }
+
     // Categoria
     const categoriaText = `• Categoria: ${bene.categoria}`;
     doc.setFont("helvetica", "bold");
@@ -337,39 +370,6 @@ export const generateReturnPDF = (data: {
     }
 
     y += 2;
-  });
-
-  y += 5;
-  
-  // Condizioni
-  const conditions = [
-    "Il dipendente dichiara di restituire i beni aziendali alle seguenti condizioni:",
-    "",
-    "a. i beni sono restituiti entro la fine del rapporto di lavoro;",
-    "b. i beni sono restituiti in buone condizioni, salvo il normale deterioramento d'uso;",
-    "c. il dipendente dichiara di aver restituito tutti i beni aziendali assegnati;",
-    "d. la società prende atto della restituzione dei beni sopra indicati;",
-    "e. con la presente restituzione, si intende estinto ogni diritto o pretesa relativamente ai beni restituiti."
-  ];
-
-  conditions.forEach((line) => {
-    if (y > 270) {
-      doc.addPage();
-      y = 30;
-    }
-    
-    if (line.startsWith("a.") || line.startsWith("b.") || line.startsWith("c.") || 
-        line.startsWith("d.") || line.startsWith("e.")) {
-      doc.setFont("helvetica", "normal");
-      doc.text(line, margin, y);
-    } else if (line === "") {
-      y += 4;
-      return;
-    } else {
-      doc.setFont("helvetica", "normal");
-      doc.text(line, margin, y);
-    }
-    y += 8;
   });
 
   // Data
