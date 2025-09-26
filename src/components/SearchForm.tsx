@@ -141,9 +141,9 @@ export function SearchForm({ onSearch, onPrint }: SearchFormProps) {
             </select>
           </div>
           <div>
-            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Provenienza</label>
+            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">REF</label>
             <Input
-              placeholder="Cerca per provenienza"
+              placeholder="Cerca per REF"
               value={provenienza}
               onChange={(e) => setProvenienza(e.target.value)}
               className="mt-1 h-10 bg-white dark:bg-gray-700"
