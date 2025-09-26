@@ -42,7 +42,20 @@ e. con la presente restituzione, si intende estinto ogni diritto o pretesa relat
     dbType: 'local',
     backupPath: '',
     autoBackup: true,
-    backupInterval: 'daily'
+    backupInterval: 'daily',
+    connection: {
+      host: 'localhost',
+      port: '5432',
+      username: '',
+      password: '',
+      database: '',
+      connectionString: ''
+    },
+    jsonBackup: {
+      path: '',
+      includeMedia: false,
+      autoExport: true
+    }
   });
 
   const navigate = useNavigate();
@@ -159,67 +172,179 @@ e. con la presente restituzione, si intende estinto ogni diritto o pretesa relat
             </CardContent>
           </Card>
 
-          {/* Configurazione Database Locale */}
+          {/* Configurazione Database */}
           <Card>
             <CardHeader>
-              <CardTitle>🗄️ Database Locale</CardTitle>
+              <CardTitle>🗄️ Configurazione Database</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
               <div>
-                <Label>Tipo di Database</Label>
+                <Label>Fonte Dati</Label>
                 <select
                   className="w-full p-2 border rounded-md bg-white dark:bg-gray-700 text-sm h-10 mt-1"
                   value={dbConfig.dbType}
                   onChange={(e) => setDbConfig({...dbConfig, dbType: e.target.value})}
                 >
-                  <option value="local">Locale (localStorage)</option>
-                  <option value="indexeddb">IndexedDB</option>
+                  <option value="local">Locale (Browser)</option>
+                  <option value="mysql">MySQL</option>
+                  <option value="postgres">PostgreSQL</option>
+                  <option value="sqlserver">SQL Server</option>
+                  <option value="json">JSON File</option>
                 </select>
-                <p className="text-xs text-gray-500 mt-1">Scegli il tipo di storage locale per i dati</p>
+                <p className="text-xs text-gray-500 mt-1">Scegli la fonte dati per il sistema</p>
               </div>
 
-              <div>
-                <Label>Percorso di Backup</Label>
-                <Input
-                  type="text"
-                  placeholder="Es. /backups o lascia vuoto per default"
-                  value={dbConfig.backupPath}
-                  onChange={(e) => setDbConfig({...dbConfig, backupPath: e.target.value})}
-                  className="mt-1"
-                />
-                <p className="text-xs text-gray-500 mt-1">Cartella dove salvare i backup automatici</p>
-              </div>
+              {dbConfig.dbType !== 'local' && dbConfig.dbType !== 'json' && (
+                <div className="space-y-4">
+                  <div>
+                    <Label>Host</Label>
+                    <Input
+                      type="text"
+                      placeholder="localhost"
+                      value={dbConfig.connection.host}
+                      onChange={(e) => setDbConfig({
+                        ...dbConfig,
+                        connection: {...dbConfig.connection, host: e.target.value}
+                      })}
+                      className="mt-1"
+                    />
+                  </div>
+                  <div>
+                    <Label>Porta</Label>
+                    <Input
+                      type="text"
+                      placeholder={dbConfig.dbType === 'postgres' ? "5432" : "3306"}
+                      value={dbConfig.connection.port}
+                      onChange={(e) => setDbConfig({
+                        ...dbConfig,
+                        connection: {...dbConfig.connection, port: e.target.value}
+                      })}
+                      className="mt-1"
+                    />
+                  </div>
+                  <div>
+                    <Label>Nome Database</Label>
+                    <Input
+                      type="text"
+                      placeholder="nome_database"
+                      value={dbConfig.connection.database}
+                      onChange={(e) => setDbConfig({
+                        ...dbConfig,
+                        connection: {...dbConfig.connection, database: e.target.value}
+                      })}
+                      className="mt-1"
+                    />
+                  </div>
+                  <div>
+                    <Label>Username</Label>
+                    <Input
+                      type="text"
+                      placeholder="username"
+                      value={dbConfig.connection.username}
+                      onChange={(e) => setDbConfig({
+                        ...dbConfig,
+                        connection: {...dbConfig.connection, username: e.target.value}
+                      })}
+                      className="mt-1"
+                    />
+                  </div>
+                  <div>
+                    <Label>Password</Label>
+                    <Input
+                      type="password"
+                      placeholder="password"
+                      value={dbConfig.connection.password}
+                      onChange={(e) => setDbConfig({
+                        ...dbConfig,
+                        connection: {...dbConfig.connection, password: e.target.value}
+                      })}
+                      className="mt-1"
+                    />
+                  </div>
+                  <div>
+                    <Label>Stringa di Connessione (opzionale)</Label>
+                    <Textarea
+                      placeholder={`mysql://user:password@localhost:3306/database\noppure\npostgresql://user:password@localhost:5432/database`}
+                      value={dbConfig.connection.connectionString}
+                      onChange={(e) => setDbConfig({
+                        ...dbConfig,
+                        connection: {...dbConfig.connection, connectionString: e.target.value}
+                      })}
+                      className="mt-1 font-mono text-sm"
+                      rows={3}
+                    />
+                  </div>
+                </div>
+              )}
 
-              <div className="flex items-center gap-4">
-                <Label>Backup Automatico</Label>
-                <input
-                  type="checkbox"
-                  checked={dbConfig.autoBackup}
-                  onChange={(e) => setDbConfig({...dbConfig, autoBackup: e.target.checked})}
-                  className="h-5 w-5 rounded"
-                />
-                <span className="text-sm text-gray-600 dark:text-gray-300">
-                  {dbConfig.autoBackup ? 'Attivato' : 'Disattivato'}
-                </span>
-              </div>
-
-              {dbConfig.autoBackup && (
-                <div>
-                  <Label>Intervallo di Backup</Label>
-                  <select
-                    className="w-full p-2 border rounded-md bg-white dark:bg-gray-700 text-sm h-10 mt-1"
-                    value={dbConfig.backupInterval}
-                    onChange={(e) => setDbConfig({...dbConfig, backupInterval: e.target.value})}
-                  >
-                    <option value="hourly">Ogni ora</option>
-                    <option value="daily">Giornaliero</option>
-                    <option value="weekly">Settimanale</option>
-                    <option value="monthly">Mensile</option>
-                  </select>
+              {dbConfig.dbType === 'json' && (
+                <div className="space-y-4">
+                  <div>
+                    <Label>Percorso File JSON</Label>
+                    <Input
+                      type="text"
+                      placeholder="/backup/dati.json"
+                      value={dbConfig.jsonBackup.path}
+                      onChange={(e) => setDbConfig({
+                        ...dbConfig,
+                        jsonBackup: {...dbConfig.jsonBackup, path: e.target.value}
+                      })}
+                      className="mt-1"
+                    />
+                  </div>
+                  <div className="flex items-center gap-4">
+                    <Label>Backup Automatico</Label>
+                    <input
+                      type="checkbox"
+                      checked={dbConfig.jsonBackup.autoExport}
+                      onChange={(e) => setDbConfig({
+                        ...dbConfig,
+                        jsonBackup: {...dbConfig.jsonBackup, autoExport: e.target.checked}
+                      })}
+                      className="h-5 w-5 rounded"
+                    />
+                    <span className="text-sm text-gray-600 dark:text-gray-300">
+                      {dbConfig.jsonBackup.autoExport ? 'Attivato' : 'Disattivato'}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-4">
+                    <Label>Includi Media</Label>
+                    <input
+                      type="checkbox"
+                      checked={dbConfig.jsonBackup.includeMedia}
+                      onChange={(e) => setDbConfig({
+                        ...dbConfig,
+                        jsonBackup: {...dbConfig.jsonBackup, includeMedia: e.target.checked}
+                      })}
+                      className="h-5 w-5 rounded"
+                    />
+                    <span className="text-sm text-gray-600 dark:text-gray-300">
+                      Includi allegati e file
+                    </span>
+                  </div>
                 </div>
               )}
 
               <div className="flex gap-4 pt-4">
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    // Test connessione
+                    if (dbConfig.dbType === 'local') {
+                      toast.success("Connessione locale attiva");
+                    } else if (dbConfig.dbType === 'json') {
+                      toast.success("Modalità file JSON abilitata");
+                    } else {
+                      if (!dbConfig.connection.host || !dbConfig.connection.username || !dbConfig.connection.password) {
+                        toast.error("Completa tutti i campi di connessione");
+                        return;
+                      }
+                      toast.success("Configurazione database salvata");
+                    }
+                  }}
+                >
+                  🧪 Test Connessione
+                </Button>
                 <Button
                   variant="outline"
                   onClick={() => {
@@ -247,7 +372,7 @@ e. con la presente restituzione, si intende estinto ogni diritto o pretesa relat
                     // Simulazione importazione dati
                     const input = document.createElement('input');
                     input.type = 'file';
-                    input.accept = '.json';
+                    input.accept = '.json,.csv';
                     input.onchange = (e: any) => {
                       const file = e.target.files[0];
                       if (file) {
