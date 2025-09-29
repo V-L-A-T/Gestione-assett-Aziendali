@@ -1,1 +1,2 @@
-export { DatabaseManager, DatabaseConfig, DatabaseInterface } from "./DatabaseManager";
+export type { DatabaseConfig, DatabaseInterface } from "./DatabaseManager";
+export { DatabaseManager } from "./DatabaseManager";

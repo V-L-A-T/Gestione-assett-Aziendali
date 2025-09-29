@@ -82,8 +82,8 @@ export class DatabaseManager {
       case 'sqlserver':
         // Per ora usiamo lo stesso driver di MySQL come base
         // In produzione avrebbero driver specifici
-        const { MysqlDriver } = await import('./drivers/MysqlDriver');
-        return new MysqlDriver(this.config);
+        const { MysqlDriver: PostgresDriver } = await import('./drivers/MysqlDriver');
+        return new PostgresDriver(this.config);
         
       default:
         throw new Error(`Tipo di database non supportato: ${type}`);
