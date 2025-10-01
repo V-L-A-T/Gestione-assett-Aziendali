@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
+import { generateAssignmentPDF, generateReturnPDF } from "@/components/AssignmentPDF";
 import { Input } from "@/components/ui/input";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
@@ -49,7 +50,8 @@ e. con la presente restituzione, si intende estinto ogni diritto o pretesa relat
       username: '',
       password: '',
       database: '',
-      connectionString: ''
+      connectionString: '',
+      items: JSON.stringify([])
     },
     jsonBackup: {
       path: '',
@@ -81,7 +83,7 @@ e. con la presente restituzione, si intende estinto ogni diritto o pretesa relat
   };
 
   // Carica i testi salvati al mount
-  useState(() => {
+  useEffect(() => {
     const savedAssignmentText = localStorage.getItem('pdfAssignmentText');
     const savedReturnText = localStorage.getItem('pdfReturnText');
     const savedDbConfig = localStorage.getItem('dbConfig');
@@ -95,7 +97,23 @@ e. con la presente restituzione, si intende estinto ogni diritto o pretesa relat
         console.error("Errore parsing configurazione DB", e);
       }
     }
-  });
+
+    // Creazione automatica del database
+    const createDatabaseAutomatically = async () => {
+      try {
+        const response = await fetch("/api/create-db", { method: "POST" });
+        if (response.ok) {
+          toast.success("Database e tabelle creati automaticamente con successo");
+        } else {
+          toast.error("Errore durante la creazione automatica del database");
+        }
+      } catch (error) {
+        console.error("Errore durante la creazione automatica del database:", error);
+        toast.error("Errore imprevisto durante la creazione automatica del database");
+      }
+    };
+    createDatabaseAutomatically();
+  }, []);
 
   if (!isAuthenticated) {
     return (
@@ -139,6 +157,60 @@ e. con la presente restituzione, si intende estinto ogni diritto o pretesa relat
         </div>
 
         <div className="grid gap-8 md:grid-cols-1">
+
+  {/* Caricamento Carta Intestata */}
+  <Card>
+    <CardHeader>
+      <CardTitle>📄 Carica Carta Intestata per Assegnazione</CardTitle>
+    </CardHeader>
+    <CardContent>
+      <p className="text-gray-600 dark:text-gray-300 mb-4">
+        Carica un file PDF con la carta intestata da utilizzare nei documenti di assegnazione.
+      </p>
+      <Input
+        type="file"
+        accept=".pdf"
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          if (file) {
+            const reader = new FileReader();
+            reader.onload = () => {
+              localStorage.setItem('assignmentLetterheadPDF', reader.result as string);
+              toast.success("Carta intestata caricata con successo");
+            };
+            reader.readAsDataURL(file);
+          }
+        }}
+      />
+    </CardContent>
+  </Card>
+
+{/* Caricamento Carta Intestata per Restituzione */}
+<Card>
+  <CardHeader>
+    <CardTitle>📄 Carica Carta Intestata per Restituzione</CardTitle>
+  </CardHeader>
+  <CardContent>
+    <p className="text-gray-600 dark:text-gray-300 mb-4">
+      Carica un file PDF con la carta intestata da utilizzare nei documenti di restituzione.
+    </p>
+    <Input
+      type="file"
+      accept=".pdf"
+      onChange={(e) => {
+        const file = e.target.files?.[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = () => {
+            localStorage.setItem('returnLetterheadPDF', reader.result as string);
+            toast.success("Carta intestata per restituzione caricata con successo");
+          };
+          reader.readAsDataURL(file);
+        }
+      }}
+    />
+  </CardContent>
+</Card>
           {/* Configurazione testi PDF */}
           <Card>
             <CardHeader>
@@ -192,6 +264,16 @@ e. con la presente restituzione, si intende estinto ogni diritto o pretesa relat
                   <option value="json">JSON File</option>
                 </select>
                 <p className="text-xs text-gray-500 mt-1">Scegli la fonte dati per il sistema</p>
+              </div>
+              <div>
+                <Label>Lista Item DB</Label>
+                <Textarea
+                  placeholder="ID e dettagli degli item del database"
+                  value={dbConfig.connection.items}
+                  readOnly
+                  className="mt-1 font-mono text-sm"
+                  rows={5}
+                />
               </div>
 
               {dbConfig.dbType !== 'local' && dbConfig.dbType !== 'json' && (
@@ -339,11 +421,42 @@ e. con la presente restituzione, si intende estinto ogni diritto o pretesa relat
                         toast.error("Completa tutti i campi di connessione");
                         return;
                       }
-                      toast.success("Configurazione database salvata");
+                      try {
+                        const testConnection = async () => {
+                          const response = await fetch("http://localhost:8081/", { method: "GET" });
+                          if (response.ok) {
+                            toast.success("Connessione al database riuscita");
+                          } else {
+                            toast.error("Errore nella connessione al database");
+                          }
+                        };
+                        testConnection();
+                      } catch (error) {
+                        console.error("Errore durante il test di connessione:", error);
+                        toast.error("Errore imprevisto durante il test di connessione");
+                      }
                     }
                   }}
                 >
                   🧪 Test Connessione
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={async () => {
+                    try {
+                      const response = await fetch("/api/create-db", { method: "POST" });
+                      if (response.ok) {
+                        toast.success("Database e tabelle creati con successo");
+                      } else {
+                        toast.error("Errore durante la creazione del database");
+                      }
+                    } catch (error) {
+                      console.error("Errore durante la creazione del database:", error);
+                      toast.error("Errore imprevisto durante la creazione del database");
+                    }
+                  }}
+                >
+                  🗄️ Crea DB
                 </Button>
                 <Button
                   variant="outline"
@@ -407,15 +520,16 @@ e. con la presente restituzione, si intende estinto ogni diritto o pretesa relat
             <Button
               variant="outline"
               onClick={() => navigate("/")}
-              className="bg-gray-100 hover:bg-gray-200"
+              className="bg-blue-500 hover:bg-blue-600 text-white"
             >
               ← Annulla
             </Button>
             <Button
+              variant="outline"
               onClick={handleSave}
-              className="bg-green-600 hover:bg-green-700 text-white"
+              className="bg-green-500 hover:bg-green-600 text-white"
             >
-              ✅ Salva Modifiche
+              Salva Configurazioni
             </Button>
           </div>
         </div>
