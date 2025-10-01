@@ -16,6 +16,7 @@ type DataItem = {
   id: string;
   numeroRichiesta: string;
   nome: string;
+  codiceFiscale?: string;
   sede: string;
   area: string;
   note: string;
@@ -79,6 +80,7 @@ const Index = () => {
       id: Date.now().toString(),
       numeroRichiesta: data.numeroRichiesta,
       nome: data.nome,
+      codiceFiscale: data.codiceFiscale,
       sede: data.sede,
       area: data.area,
       note: data.note,

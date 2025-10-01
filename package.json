@@ -1,7 +1,15 @@
 {
-  "name": "vite_react_shadcn_ts",
+  "name": "gestione-assegnazione-aziendale",
   "private": true,
-  "version": "0.0.0",
+  "version": "2.0.0",
+  "description": "Sistema completo per gestione assegnazioni beni aziendali con numerazione automatica e template PDF personalizzabili",
+  "author": "La Terra Valentino",
+  "license": "MIT",
+  "keywords": ["asset-management", "pdf-generation", "business-tools", "inventory", "assignment-tracking"],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/V-L-A-T/Gestione-assett-main.git"
+  },
   "type": "module",
   "scripts": {
     "dev": "vite",

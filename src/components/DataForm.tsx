@@ -16,6 +16,7 @@ export type FormData = {
   numeroRichiesta: string;
   nome: string;
   cognome: string;
+  codiceFiscale: string;
   sede: string;
   area: string;
   note: string;
@@ -70,6 +71,7 @@ export function DataForm({ onSubmit }: DataFormProps) {
   const [numeroRichiesta, setNumeroRichiesta] = useState("");
   const [nome, setNome] = useState("");
   const [cognome, setCognome] = useState("");
+  const [codiceFiscale, setCodiceFiscale] = useState("");
   const [sede, setSede] = useState("");
   const [sedeAltro, setSedeAltro] = useState("");
   const [area, setArea] = useState("");
@@ -120,6 +122,7 @@ export function DataForm({ onSubmit }: DataFormProps) {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    
     // Combine the protocol number with the year from the selected date
     const year = format(data, "yy");
     const numeroRichiestaCompleto = `${numeroRichiesta}/${year}`;
@@ -137,6 +140,7 @@ export function DataForm({ onSubmit }: DataFormProps) {
       numeroRichiesta: numeroRichiestaCompleto,
       nome: nomeCompleto,
       cognome,
+      codiceFiscale,
       sede: sedeValue,
       area: areaValue,
       note,
@@ -147,6 +151,7 @@ export function DataForm({ onSubmit }: DataFormProps) {
     setNumeroRichiesta("");
     setNome("");
     setCognome("");
+    setCodiceFiscale("");
     setSede("");
     setSedeAltro("");
     setArea("");
@@ -234,17 +239,23 @@ export function DataForm({ onSubmit }: DataFormProps) {
             </label>
             <div className="flex mt-1">
               <Input
-                placeholder="Inserisci numero"
+                placeholder="Max 8 caratteri"
                 value={numeroRichiesta}
-                onChange={(e) => setNumeroRichiesta(e.target.value)}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  if (value.length <= 8) {
+                    setNumeroRichiesta(value);
+                  }
+                }}
+                maxLength={8}
                 className="h-10 bg-white dark:bg-gray-700 rounded-r-none"
               />
               <div className="flex items-center px-3 bg-gray-100 dark:bg-gray-600 text-sm font-medium text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-500 rounded-r-md">
-                {format(data, "yy")}
+                /{format(data, "yy")}
               </div>
             </div>
             <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-              Il formato sarà XXXX/{format(data, "yy")} (l'anno viene preso dalla data selezionata)
+              Il formato sarà {numeroRichiesta || "XXX"}/{format(data, "yy")} (max 8 caratteri)
             </p>
           </div>
           <div>
@@ -297,6 +308,18 @@ export function DataForm({ onSubmit }: DataFormProps) {
             placeholder="Inserisci cognome"
             value={cognome}
             onChange={(e) => setCognome(e.target.value)}
+            className="mt-1 h-10 bg-white dark:bg-gray-700"
+          />
+        </div>
+        
+        <div>
+          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+            C/F
+          </label>
+          <Input
+            placeholder="Inserisci codice fiscale"
+            value={codiceFiscale}
+            onChange={(e) => setCodiceFiscale(e.target.value)}
             className="mt-1 h-10 bg-white dark:bg-gray-700"
           />
         </div>

@@ -2,18 +2,27 @@
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Trash2, CalendarIcon, Tag, FileText, Printer, Phone, Fingerprint, Key, Lock, ChevronDown, ChevronUp } from "lucide-react";
+import { Trash2, CalendarIcon, Tag, FileText, Printer, Phone, Fingerprint, Key, Lock, ChevronDown, ChevronUp, Settings } from "lucide-react";
 import { format } from "date-fns";
 import { it } from "date-fns/locale";
 import { motion } from "framer-motion";
 import { useState } from "react";
-import { generateAssignmentPDF, generateReturnPDF } from "@/components/AssignmentPDF";
+import { generateAssignmentHTMLPDF, generateReturnHTMLPDF } from "@/components/HTMLPDFGenerator";
+import { 
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  DropdownMenuSeparator,
+  DropdownMenuLabel
+} from "@/components/ui/dropdown-menu";
 
 interface DataCardProps {
   data: {
     id: string;
     numeroRichiesta: string;
     nome: string;
+    codiceFiscale?: string;
     sede: string;
     area: string;
     note: string;
@@ -27,12 +36,15 @@ interface DataCardProps {
       note?: string;
       numeroTelefono?: string;
       imei?: string;
+      imei1?: string;
+      imei2?: string;
       pin?: string;
       puk?: string;
       iccid?: string;
       nmu?: string;
       operatore?: string;
       provenienza?: string;
+      refRiassegnazione?: string;
       descrizione?: string;
       fornitore?: string;
       numeroFattura?: string;
@@ -48,14 +60,18 @@ export function DataCard({ data, onDelete }: DataCardProps) {
     setIsExpanded(!isExpanded);
   };
 
-  const handleGenerateAssignmentPDF = () => {
-    generateAssignmentPDF({
+  const generatePDFData = () => {
+    console.log('🔍 Debug DataCard - Dati originali:', data);
+    
+    const pdfData = {
       beni: data.beni.map(bene => ({
         categoria: bene.categoria,
         modello: bene.modello,
         seriale: bene.seriale,
         numeroTelefono: bene.numeroTelefono,
-        imei: bene.imei || undefined,
+        imei: bene.imei || bene.imei1 || undefined,
+        imei1: bene.imei1 || bene.imei || undefined,
+        imei2: bene.imei2 || undefined,
         descrizione: bene.descrizione || undefined,
         note: bene.note || undefined,
         operatore: bene.operatore || undefined,
@@ -63,33 +79,87 @@ export function DataCard({ data, onDelete }: DataCardProps) {
         puk: bene.puk || undefined,
         iccid: bene.iccid || undefined,
         nmu: bene.nmu || undefined,
+        fornitore: bene.fornitore || undefined,
+        numeroFattura: bene.numeroFattura || undefined,
+        mt: bene.stato || undefined,
       })),
       nome: data.nome,
+      codiceFiscale: data.codiceFiscale || undefined,
       data: new Date(data.data),
-      numeroRichiesta: data.numeroRichiesta
-    });
+      numeroRichiesta: data.numeroRichiesta,
+      sede: data.sede || undefined,
+      area: data.area || undefined,
+    };
+    
+    console.log('📊 Debug DataCard - Dati per PDF:', pdfData);
+    console.log('🔢 Numero richiesta passato:', pdfData.numeroRichiesta);
+    
+    return pdfData;
   };
 
-  const handleGenerateReturnPDF = () => {
-    generateReturnPDF({
-      beni: data.beni.map(bene => ({
-        categoria: bene.categoria,
-        modello: bene.modello,
-        seriale: bene.seriale,
-        numeroTelefono: bene.numeroTelefono,
-        imei: bene.imei || undefined,
-        descrizione: bene.descrizione || undefined,
-        note: bene.note || undefined,
-        operatore: bene.operatore || undefined,
-        pin: bene.pin || undefined,
-        puk: bene.puk || undefined,
-        iccid: bene.iccid || undefined,
-        nmu: bene.nmu || undefined,
-      })),
-      nome: data.nome,
-      data: new Date(data.data),
-      numeroRichiesta: data.numeroRichiesta
-    });
+  const handleGenerateAssignmentPDF = (templateName?: string) => {
+    const pdfData = generatePDFData();
+    
+    if (templateName) {
+      // Carica il template selezionato
+      const savedTemplates = JSON.parse(localStorage.getItem('assignmentPDFTemplates') || '{}');
+      const template = savedTemplates[templateName];
+      if (template) {
+        // Salva temporaneamente il template selezionato
+        const originalText = localStorage.getItem('pdfAssignmentText');
+        localStorage.setItem('pdfAssignmentText', template.text);
+        
+        // Genera il PDF
+        generateAssignmentHTMLPDF(pdfData);
+        
+        // Ripristina il template originale
+        if (originalText) {
+          localStorage.setItem('pdfAssignmentText', originalText);
+        }
+        return;
+      }
+    }
+    
+    // Usa il template di default
+    generateAssignmentHTMLPDF(pdfData);
+  };
+
+  const handleGenerateReturnPDF = (templateName?: string) => {
+    const pdfData = generatePDFData();
+    
+    if (templateName) {
+      // Carica il template selezionato
+      const savedTemplates = JSON.parse(localStorage.getItem('returnPDFTemplates') || '{}');
+      const template = savedTemplates[templateName];
+      if (template) {
+        // Salva temporaneamente il template selezionato
+        const originalText = localStorage.getItem('pdfReturnText');
+        localStorage.setItem('pdfReturnText', template.text);
+        
+        // Genera il PDF
+        generateReturnHTMLPDF(pdfData);
+        
+        // Ripristina il template originale
+        if (originalText) {
+          localStorage.setItem('pdfReturnText', originalText);
+        }
+        return;
+      }
+    }
+    
+    // Usa il template di default
+    generateReturnHTMLPDF(pdfData);
+  };
+
+  // Funzioni per ottenere i template salvati
+  const getAssignmentTemplates = () => {
+    const saved = localStorage.getItem('assignmentPDFTemplates');
+    return saved ? JSON.parse(saved) : {};
+  };
+
+  const getReturnTemplates = () => {
+    const saved = localStorage.getItem('returnPDFTemplates');
+    return saved ? JSON.parse(saved) : {};
   };
 
   return (
@@ -335,30 +405,107 @@ export function DataCard({ data, onDelete }: DataCardProps) {
             <Trash2 className="h-4 w-4 mr-2" />
             Elimina Richiesta
           </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            className="text-blue-600 hover:text-blue-800 hover:bg-blue-50 w-full border-blue-200 dark:border-blue-900"
-            onClick={(e) => {
-              e.stopPropagation();
-              handleGenerateAssignmentPDF();
-            }}
-          >
-            <Printer className="h-4 w-4 mr-2" />
-            PDF Assegnazione
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            className="text-green-600 hover:text-green-800 hover:bg-green-50 w-full border-green-200 dark:border-green-900"
-            onClick={(e) => {
-              e.stopPropagation();
-              handleGenerateReturnPDF();
-            }}
-          >
-            <Printer className="h-4 w-4 mr-2" />
-            PDF Restituzione
-          </Button>
+          {/* Dropdown per PDF Assegnazione */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="outline"
+                size="sm"
+                className="text-blue-600 hover:text-blue-800 hover:bg-blue-50 w-full border-blue-200 dark:border-blue-900"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <Printer className="h-4 w-4 mr-2" />
+                PDF Assegnazione
+                <ChevronDown className="h-3 w-3 ml-2" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56">
+              <DropdownMenuLabel>Template Assegnazione</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleGenerateAssignmentPDF();
+                }}
+              >
+                <Printer className="h-4 w-4 mr-2" />
+                Template Predefinito
+              </DropdownMenuItem>
+              {(() => {
+                const templates = getAssignmentTemplates();
+                const templateNames = Object.keys(templates);
+                
+                return templateNames.map((templateName) => (
+                  <DropdownMenuItem
+                    key={templateName}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleGenerateAssignmentPDF(templateName);
+                    }}
+                  >
+                    <Settings className="h-4 w-4 mr-2" />
+                    {templateName}
+                  </DropdownMenuItem>
+                ));
+              })()}
+              {Object.keys(getAssignmentTemplates()).length === 0 && (
+                <DropdownMenuItem disabled>
+                  <span className="text-gray-500 italic">Nessun template salvato</span>
+                </DropdownMenuItem>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          {/* Dropdown per PDF Restituzione */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="outline"
+                size="sm"
+                className="text-green-600 hover:text-green-800 hover:bg-green-50 w-full border-green-200 dark:border-green-900"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <Printer className="h-4 w-4 mr-2" />
+                PDF Restituzione
+                <ChevronDown className="h-3 w-3 ml-2" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56">
+              <DropdownMenuLabel>Template Restituzione</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleGenerateReturnPDF();
+                }}
+              >
+                <Printer className="h-4 w-4 mr-2" />
+                Template Predefinito
+              </DropdownMenuItem>
+              {(() => {
+                const templates = getReturnTemplates();
+                const templateNames = Object.keys(templates);
+                
+                return templateNames.map((templateName) => (
+                  <DropdownMenuItem
+                    key={templateName}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleGenerateReturnPDF(templateName);
+                    }}
+                  >
+                    <Settings className="h-4 w-4 mr-2" />
+                    {templateName}
+                  </DropdownMenuItem>
+                ));
+              })()}
+              {Object.keys(getReturnTemplates()).length === 0 && (
+                <DropdownMenuItem disabled>
+                  <span className="text-gray-500 italic">Nessun template salvato</span>
+                </DropdownMenuItem>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
         </CardFooter>
       </Card>
     </motion.div>

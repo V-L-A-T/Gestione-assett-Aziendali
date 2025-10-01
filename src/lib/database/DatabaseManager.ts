@@ -18,9 +18,57 @@ export interface DatabaseInterface {
   createDatabaseAndTables(): Promise<void>;
 }
 
+import { PDFData } from "@/server/pdfGenerator";
+
 export class DatabaseManager {
   constructor(private driver: DatabaseInterface) {
     this.initializeDatabase();
+  }
+
+  async getPDFData(protocolNumber: string): Promise<PDFData> {
+    // Implementazione per ottenere i dati dal database
+    return {
+      protocolNumber,
+      items: [
+        {
+          category: "Esempio Categoria",
+          model: "Esempio Modello",
+          serial: "12345",
+          mt: "Esempio M/T",
+          description: "Esempio Descrizione",
+          imei1: "123456789012345",
+          imei2: "543210987654321",
+          phoneNumber: "1234567890",
+          pin: "1234",
+          puk: "5678",
+          iccid: "89012345678901234567",
+          nmu: "Esempio NMU",
+        },
+      ],
+    };
+  }
+
+  async getPDFData(protocolNumber: string): Promise<PDFData> {
+    // Implementazione per ottenere i dati dal database
+    return {
+      protocolNumber,
+      items: [
+        {
+          category: "Esempio Categoria",
+          model: "Esempio Modello",
+          serial: "12345",
+          mt: "Esempio M/T",
+          description: "Esempio Descrizione",
+          imei1: "123456789012345",
+          imei2: "543210987654321",
+          phoneNumber: "1234567890",
+          pin: "1234",
+          puk: "5678",
+          iccid: "89012345678901234567",
+          nmu: "Esempio NMU",
+        },
+      ],
+    };
   }
 
   private async initializeDatabase(): Promise<void> {

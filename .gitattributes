@@ -1,0 +1,266 @@
+# Gestione Assegnazione Aziendale - Git Attributes
+# Questo file configura Git per gestire correttamente i file del progetto
+
+# Auto detect text files and perform LF normalization
+* text=auto
+
+# Line ending configuration
+*.js text eol=lf
+*.jsx text eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+*.scss text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.xml text eol=lf
+*.svg text eol=lf
+*.txt text eol=lf
+
+# Configuration files
+*.config.js text eol=lf
+*.config.ts text eol=lf
+*.lock text eol=lf
+.gitignore text eol=lf
+.gitattributes text eol=lf
+.env* text eol=lf
+
+# Documentation
+README* text eol=lf
+LICENSE* text eol=lf
+CHANGELOG* text eol=lf
+CONTRIBUTING* text eol=lf
+TODO* text eol=lf
+*.md text eol=lf
+
+# Scripts
+*.sh text eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Docker files
+Dockerfile text eol=lf
+docker-compose*.yml text eol=lf
+.dockerignore text eol=lf
+
+# Binary files (explicitly marked)
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.zip binary
+*.tar.gz binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.eot binary
+
+# Archives
+*.7z binary
+*.gz binary
+*.rar binary
+*.tar binary
+*.zip binary
+
+# Executables
+*.exe binary
+*.dll binary
+*.so binary
+*.dylib binary
+
+# Language detection for GitHub
+*.js linguist-language=JavaScript
+*.jsx linguist-language=JavaScript
+*.ts linguist-language=TypeScript
+*.tsx linguist-language=TypeScript
+*.css linguist-language=CSS
+*.scss linguist-language=SCSS
+*.html linguist-language=HTML
+*.md linguist-documentation
+
+# Exclude from language statistics
+package-lock.json linguist-generated=true
+pnpm-lock.yaml linguist-generated=true
+yarn.lock linguist-generated=true
+*.min.js linguist-generated=true
+*.min.css linguist-generated=true
+dist/ linguist-generated=true
+build/ linguist-generated=true
+coverage/ linguist-generated=true
+
+# Mark vendor/third-party code
+node_modules/ linguist-vendored=true
+vendor/ linguist-vendored=true
+public/libs/ linguist-vendored=true
+
+# Export ignore (files not included in git archive)
+.gitignore export-ignore
+.gitattributes export-ignore
+.github/ export-ignore
+.vscode/ export-ignore
+.eslintrc* export-ignore
+.prettierrc* export-ignore
+tests/ export-ignore
+docs/ export-ignore
+*.test.* export-ignore
+*.spec.* export-ignore
+
+# Diff settings for specific file types
+*.json diff=json
+*.md diff=markdown
+*.html diff=html
+*.css diff=css
+
+# Merge settings
+*.json merge=union
+package.json merge=ours
+package-lock.json merge=ours
+pnpm-lock.yaml merge=ours
+
+# Filter settings for large files
+*.log filter=lfs diff=lfs merge=lfs -text
+*.db filter=lfs diff=lfs merge=lfs -text
+*.sqlite filter=lfs diff=lfs merge=lfs -text
+
+# Security - ensure these files are never committed accidentally
+*.env filter=git-crypt diff=git-crypt
+*.key filter=git-crypt diff=git-crypt
+*.pem filter=git-crypt diff=git-crypt
+*.p12 filter=git-crypt diff=git-crypt
+*.pfx filter=git-crypt diff=git-crypt
+
+# Working tree check
+*.php whitespace=indent-with-non-tab,space-before-tab,trailing-space,tabwidth=4
+*.js whitespace=indent-with-non-tab,space-before-tab,trailing-space,tabwidth=2
+*.ts whitespace=indent-with-non-tab,space-before-tab,trailing-space,tabwidth=2
+*.jsx whitespace=indent-with-non-tab,space-before-tab,trailing-space,tabwidth=2
+*.tsx whitespace=indent-with-non-tab,space-before-tab,trailing-space,tabwidth=2
+*.json whitespace=indent-with-non-tab,space-before-tab,trailing-space,tabwidth=2
+*.css whitespace=indent-with-non-tab,space-before-tab,trailing-space,tabwidth=2
+*.scss whitespace=indent-with-non-tab,space-before-tab,trailing-space,tabwidth=2
+*.html whitespace=indent-with-non-tab,space-before-tab,trailing-space,tabwidth=2
+*.md whitespace=trailing-space
+
+# Project specific files
+src/**/*.tsx text eol=lf diff=typescript
+src/**/*.ts text eol=lf diff=typescript
+src/**/*.js text eol=lf diff=javascript
+src/**/*.jsx text eol=lf diff=javascript
+src/**/*.css text eol=lf diff=css
+src/**/*.scss text eol=lf diff=css
+
+# Build and distribution files
+dist/ linguist-generated=true
+build/ linguist-generated=true
+*.bundle.js linguist-generated=true
+*.chunk.js linguist-generated=true
+
+# IDE and editor files
+.vscode/ export-ignore
+.idea/ export-ignore
+*.swp binary
+*.swo binary
+*~ binary
+
+# OS generated files
+.DS_Store binary
+Thumbs.db binary
+ehthumbs.db binary
+Desktop.ini binary
+$RECYCLE.BIN/ binary
+
+# Temporary files
+*.tmp binary
+*.temp binary
+*.log text eol=lf
+*.cache binary
+
+# Backup files
+*.bak binary
+*.backup binary
+*.old binary
+
+# React/TypeScript specific
+*.d.ts linguist-generated=true
+*.map linguist-generated=true
+
+# Vite specific
+vite.config.* text eol=lf
+*.config.js text eol=lf
+*.config.ts text eol=lf
+
+# Tailwind
+tailwind.config.* text eol=lf
+postcss.config.* text eol=lf
+
+# ESLint/Prettier
+.eslintrc.* text eol=lf
+.prettierrc* text eol=lf
+.editorconfig text eol=lf
+
+# TypeScript
+tsconfig*.json text eol=lf
+
+# Package managers
+package.json text eol=lf
+package-lock.json text eol=lf
+pnpm-lock.yaml text eol=lf
+yarn.lock text eol=lf
+
+# Git hooks
+.git/hooks/* text eol=lf
+
+# Changelog and versioning
+CHANGELOG.md text eol=lf
+VERSION text eol=lf
+HISTORY.md text eol=lf
+
+# License and legal
+LICENSE* text eol=lf
+NOTICE text eol=lf
+COPYRIGHT text eol=lf
+
+# Security
+SECURITY.md text eol=lf
+.security text eol=lf
+
+# CI/CD
+.github/ export-ignore
+.travis.yml text eol=lf
+.gitlab-ci.yml text eol=lf
+appveyor.yml text eol=lf
+azure-pipelines.yml text eol=lf
+Jenkinsfile text eol=lf
+
+# Docker
+Dockerfile* text eol=lf
+.dockerignore text eol=lf
+docker-compose*.yml text eol=lf
+
+# Database
+*.sql text eol=lf
+*.sqlite binary
+*.db binary
+
+# Certificates and keys (should be encrypted if committed)
+*.crt binary
+*.cert binary
+*.cer binary
+*.der binary
+*.p7b binary
+*.p7c binary
+*.p7r binary
+*.p7s binary
+*.csr binary
+
+# Custom project files
+deploy-installer.sh text eol=lf
+install-windows.bat text eol=crlf
+AI_RULES.md text eol=lf
+IMPLEMENTATION_SUMMARY.md text eol=lf
